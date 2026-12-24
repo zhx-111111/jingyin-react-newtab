@@ -1,0 +1,198 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ink: #171f2e;
+  --muted: rgba(255, 255, 255, 0.78);
+  --hairline: rgba(255, 255, 255, 0.22);
+  --glass: rgba(255, 255, 255, 0.14);
+  --rim: rgba(255, 255, 255, 0.42);
+  --sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0.16));
+  --edge: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+  --blur-glass: blur(22px) saturate(150%);
+  --sheet: rgba(244, 247, 255, 0.92);
+  --accent: #005bc3;
+  --corner: 22px;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --ink: #f6f7fc;
+  --sheet: rgba(16, 22, 39, 0.92);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; color: white; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+a { text-decoration: none; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app { position: relative; min-height: 100dvh; overflow: hidden; }
+
+.wallpaper, .shade { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.wallpaper img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shade {
+  background: linear-gradient(180deg, rgba(18, 35, 56, 0.05), transparent 43%, rgba(18, 30, 53, 0.28));
+}
+
+/* 玻璃 */
+.glass {
+  border: 1px solid var(--rim);
+  background-image: var(--sheen);
+  box-shadow: var(--edge), 0 4px 16px rgba(16, 24, 49, 0.1);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  position: relative;
+}
+
+/* 顶栏 */
+.header {
+  position: absolute; top: 18px; right: 18px; z-index: 5;
+  display: flex; gap: 10px;
+}
+.header .round {
+  width: 44px; height: 44px; border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.header svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 布局 */
+.main {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  gap: 4vw; padding: 24px;
+}
+.center {
+  display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 1;
+  width: min(640px, 86vw);
+}
+
+/* 时钟 */
+.clock-block { text-align: center; }
+.clock-time {
+  font-size: clamp(64px, 9vw, 108px); font-weight: 300; line-height: 1;
+  letter-spacing: 0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.32);
+  font-variant-numeric: tabular-nums;
+}
+.clock-date { margin-top: 10px; font-size: 18px; color: var(--muted); text-shadow: 0 1px 6px rgba(0,0,0,0.3); }
+
+/* 天气（略放大） */
+.weather {
+  display: flex; align-items: center; gap: 9px; margin-top: 12px;
+  font-size: 23px; text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+}
+.weather-icon { font-size: 26px; }
+.weather-temp { font-weight: 500; font-variant-numeric: tabular-nums; }
+.weather-desc { opacity: 0.92; }
+.weather-city { opacity: 0.8; font-size: 19px; }
+
+/* 搜索 */
+.search {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 12px 16px; border-radius: 28px;
+}
+.search .engine-pick { display: inline-flex; align-items: center; }
+.search .engine-pick img { width: 22px; height: 22px; border-radius: 6px; }
+.search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  font-size: 16px; color: white;
+}
+.search input::placeholder { color: rgba(255,255,255,0.7); }
+.search-submit { display: inline-flex; align-items: center; }
+.search-submit svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
+
+.engine-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px;
+  border-radius: 18px; padding: 6px; z-index: 20;
+  background-color: var(--sheet); color: var(--ink);
+  backdrop-filter: var(--blur-glass);
+}
+.engine-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 10px; border-radius: 12px; font-size: 15px;
+}
+.engine-menu button.active, .engine-menu button:hover { background: rgba(0, 0, 0, 0.08); }
+.engine-menu img { width: 20px; height: 20px; }
+
+/* 分段选择 */
+.segments {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px;
+}
+.segments button {
+  padding: 8px 14px; border-radius: 12px; font-size: 14px; color: white;
+}
+.segments button.active { background: rgba(255, 255, 255, 0.22); }
+.segments button:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* 快捷方式 */
+.shortcuts { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.link-drawer { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 22px; max-width: 560px; }
+.shortcut { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 76px; }
+.shortcut-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.shortcut-icon img { width: 30px; height: 30px; border-radius: 8px; }
+.shortcut-name { font-size: 13px; color: white; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+
+/* 问候胶囊 */
+.greeting {
+  padding: 10px 22px; border-radius: 20px; font-size: 15px; margin-top: 4px;
+}
+
+/* 左侧日历面板（左上区域） */
+.calendar-panel {
+  position: absolute; left: 4vw; top: 96px;
+  width: 300px; padding: 18px; border-radius: var(--corner);
+  max-height: 64dvh; overflow: auto;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.cal-heading { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.cal-heading svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cal-item { border-left: 2px solid var(--hairline); padding-left: 12px; }
+.cal-time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-summary { font-size: 15px; margin-top: 2px; }
+.cal-location { font-size: 12.5px; opacity: 0.8; margin-top: 2px; }
+.cal-empty { padding: 10px 2px; font-size: 14px; color: var(--muted); }
+
+/* 设置面板 */
+.settings-backdrop {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(8, 14, 28, 0.35);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.settings-panel {
+  width: min(430px, 92vw); max-height: 82dvh; overflow: auto;
+  border-radius: 26px; background-color: var(--sheet); color: var(--ink);
+  padding: 20px 22px; backdrop-filter: var(--blur-glass);
+}
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.dialog-heading h2 { margin: 0; font-size: 19px; }
+.dialog-heading .close { font-size: 16px; width: 34px; height: 34px; border-radius: 10px; }
+.dialog-heading .close:hover { background: rgba(0,0,0,0.08); }
+.settings-body h3 { font-size: 13px; margin: 16px 0 8px; opacity: 0.7; }
+.text-input {
+  width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hairline);
+  background: rgba(255,255,255,0.5); color: var(--ink); outline: none;
+}
+.hint { font-size: 12px; opacity: 0.6; margin: 6px 0 0; }
+.wall-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.wall-swatch { border-radius: 14px; overflow: hidden; border: 2px solid transparent; padding: 0; }
+.wall-swatch.active { border-color: var(--accent); }
+.wall-swatch img { display: block; width: 100%; height: 64px; object-fit: cover; }
+.switch-list { display: flex; flex-direction: column; gap: 4px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.switch-row input[type="checkbox"] { width: 40px; height: 22px; accent-color: var(--accent); }
+.color-row { display: flex; align-items: center; gap: 12px; }
+.color-input { width: 48px; height: 32px; border: 1px solid var(--hairline); border-radius: 10px; background: rgba(255,255,255,0.5); padding: 2px; cursor: pointer; }
+.text-btn { padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.08); font-size: 14px; }
+.text-btn:hover { background: rgba(0,0,0,0.12); }
+.settings-body .segments { background: rgba(0,0,0,0.06); }
+.settings-body .segments button { color: var(--ink); }
+.settings-body .segments button.active { background: rgba(0,0,0,0.12); }
+
+/* 窄屏：隐藏左侧日历面板，居中占满 */
+@media (max-width: 1100px) {
+  .calendar-panel { position: static; transform: none; width: min(560px, 86vw); margin: 12px 0; }
+  .main { flex-direction: column; }
+}

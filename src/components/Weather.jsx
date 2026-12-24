@@ -1,0 +1,14 @@
+import { weatherMeta } from '../lib/weather.js';
+
+export default function Weather({ cur, state, lang }) {
+  if (!state.weather || !cur) return null;
+  const meta = weatherMeta(cur.weather_code, lang);
+  return (
+    <div className="weather">
+      <span className="weather-icon" aria-hidden="true">{meta.icon}</span>
+      <span className="weather-temp">{Math.round(cur.temperature_2m)}°</span>
+      <span className="weather-desc">{meta.desc}</span>
+      {state.weatherCity && <span className="weather-city">· {state.weatherCity}</span>}
+    </div>
+  );
+}
