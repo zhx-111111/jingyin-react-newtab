@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadState, saveState } from './state.js';
 import { geocodeCity, fetchWeather } from './lib/weather.js';
 import { fetchCalendarEvents } from './lib/ics.js';
@@ -9,6 +9,7 @@ import Search from './components/Search.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import CalendarPanel from './components/CalendarPanel.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
+import GreetingStage from './components/GreetingStage.jsx';
 import { GlassStyles } from './components/liquid-glass/glass-layer';
 import { GlassButton } from './components/liquid-glass/glass-button';
 import { GlassDialog } from './components/liquid-glass/glass-dialog';
@@ -22,6 +23,9 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [calStatus, setCalStatus] = useState('empty');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [greetingShown, setGreetingShown] = useState(false);
+
+  const handleGreetingDone = useCallback(() => setGreetingShown(true), []);
 
   const update = (partial) => {
     setState((prev) => {
@@ -137,6 +141,8 @@ export default function App() {
         </GlassButton>
       </header>
 
+      <GreetingStage wallpaper={wallpaper} onDone={handleGreetingDone} />
+
       <main className="main">
         <CalendarPanel events={events} status={calStatus} lang={state.lang} textColor={state.calTextColor} />
         <div className="center">
@@ -144,7 +150,7 @@ export default function App() {
           <Weather cur={cur} state={state} lang={state.lang} />
           <Search state={state} onChange={update} lang={state.lang} />
           <Shortcuts state={state} onChange={update} lang={state.lang} />
-          <div className="greeting glass">{greeting}</div>
+          <div className={`greeting glass ${greetingShown ? 'show' : ''}`}>{greeting}</div>
         </div>
       </main>
 

@@ -1,4 +1,4 @@
-const KEY = 'lanqi-react-state-v1';
+const KEY = 'jingyin-react-state-v1';
 
 export const WALLPAPERS = ['dusk', 'lake', 'mist', 'stars', 'valley', 'teal'];
 

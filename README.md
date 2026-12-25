@@ -1,16 +1,17 @@
-# 岚栖 React · 新标签页（lanqi-react-newtab）
+# 鲸饮 React · 新标签页（jingyin-react-newtab）
 
 基于 **React 19 + Vite + Tailwind CSS v4 + TypeScript** 的液态玻璃新标签页，玻璃界面组件来自 [Liquid Glass UI](https://liquidglass.onemorethink.dev)（WebGL2 引擎，行为层基于 `@ui-sdk/core` / `@ui-sdk/react`）。产物全部打包为自托管的 JS/CSS，可直接作为静态网页部署，也可套一层 MV3 扩展清单加载（满足 `script-src 'self'`）。
 
 ## 功能
 
 - **时钟 / 日期**：24/12 小时制、可选秒数，跟随系统或手动选择中/英语言。
-- **实时天气**：Open-Meteo 免费接口，可手动填城市或浏览器定位；天气模块在原基础上略放大。
+- **实时天气**：Open-Meteo 免费接口，可手动填城市或浏览器定位；天气图标为内联 SVG（非 emoji），天气模块略放大。
 - **分组快捷方式**：常用 / 工作 / 学习 / 娱乐，可在代码默认值中增删；新标签页打开开关。
 - **可自定义问候语**：胶囊文字可在设置中修改，留空显示默认问候。
 - **中 / 英 i18n**：界面文案、日期、天气描述均随语言切换。
 - **ICS 日历面板（左上区域）**：填入 Outlook 日历公开分享链接或任意 `.ics` 地址，自动解析近期日程并在左侧玻璃卡片中按开始时间排序展示；日程文字颜色可在设置中自定义，可恢复默认。
 - **外观**：跟随系统 / 浅色 / 深色主题，内置 6 张壁纸，液态玻璃质感。
+- **开屏动画**：每次打开先播放 Apple 式 hello 逐笔书写 + 玻璃折射动画，写完缩小、常驻问候胶囊淡入承接。
 
 ## 使用的玻璃组件
 
@@ -32,7 +33,7 @@ npm run preview  # 本地预览构建产物
 
 推送 `main` 后由 GitHub Actions（`.github/workflows/pages.yml`）自动构建并发布到 GitHub Pages：
 
-https://zhx-111111.github.io/lanqi-react-newtab/
+https://zhx-111111.github.io/jingyin-react-newtab/
 
 ## 配置项（设置面板内）
 
@@ -57,12 +58,14 @@ src/
   styles.css              # 布局、主题与少量自定义样式
   components/
     Clock.jsx Weather.jsx Search.jsx Shortcuts.jsx
-    CalendarPanel.jsx SettingsPanel.jsx
+    CalendarPanel.jsx SettingsPanel.jsx GreetingStage.jsx
+    WeatherIcon.jsx       # 内联 SVG 天气图标
     liquid-glass/          # Liquid Glass UI 原样拷贝的玻璃组件（TSX/TS）
   lib/
     weather.js            # Open-Meteo 地理编码 + 预报
     ics.js                # .ics 解析（VEVENT / 全天 / 取消过滤）
     time.js               # 时间与日程格式化
+    hello.js              # hello 手写单笔路径
 public/assets/
   wallpapers/ icons/ fonts/  sample.ics
 ```
