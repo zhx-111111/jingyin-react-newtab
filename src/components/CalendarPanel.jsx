@@ -1,3 +1,4 @@
+import { GlassCard } from './liquid-glass/glass-card';
 import { formatEventTime } from '../lib/time.js';
 import { t } from '../i18n.js';
 
@@ -26,7 +27,7 @@ export default function CalendarPanel({ events, status, lang, textColor }) {
   }
 
   return (
-    <aside className="calendar-panel glass" style={textColor ? { color: textColor } : undefined}>
+    <GlassCard className="calendar-panel" style={textColor ? { color: textColor } : undefined}>
       <div className="cal-heading">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="5" width="18" height="16" rx="3" />
@@ -35,6 +36,6 @@ export default function CalendarPanel({ events, status, lang, textColor }) {
         <span>{t(lang, 'calendarTitle')}</span>
       </div>
       {body}
-    </aside>
+    </GlassCard>
   );
 }

@@ -9,6 +9,9 @@ import Search from './components/Search.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import CalendarPanel from './components/CalendarPanel.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
+import { GlassStyles } from './components/liquid-glass/glass-layer';
+import { GlassButton } from './components/liquid-glass/glass-button';
+import { GlassDialog } from './components/liquid-glass/glass-dialog';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -106,25 +109,32 @@ export default function App() {
 
   return (
     <div className="app">
+      <GlassStyles />
       <div className="wallpaper" aria-hidden="true"><img src={wallpaper} alt="" /></div>
       <div className="shade" aria-hidden="true" />
 
       <header className="header">
-        <button
-          className="glass round"
+        <GlassButton
+          size="sm"
+          className="header-btn"
           onClick={() => update({ theme: state.theme === 'dark' ? 'light' : 'dark' })}
           aria-label="theme"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20.9 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
           </svg>
-        </button>
-        <button className="glass round" onClick={() => setSettingsOpen(true)} aria-label={t(state.lang, 'settings')}>
+        </GlassButton>
+        <GlassButton
+          size="sm"
+          className="header-btn"
+          onClick={() => setSettingsOpen(true)}
+          aria-label={t(state.lang, 'settings')}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="3.45" />
             <path d="m9.9 2 4.2.6 2.1 1.3 2.2-.5 2.1 3.6-1.5 1.7v3.5l1.5 1.8-2.1 3.6-2.2-.5-2.2 1.3-.6 2.1H9.9l-.6-2.1-2.2-1.3-2.2.5-2.1-3.6 1.5-1.8v-3.5L2.8 8.5l2.1-3.6 2.2.5 2.2-1.3Z" />
           </svg>
-        </button>
+        </GlassButton>
       </header>
 
       <main className="main">
@@ -138,9 +148,9 @@ export default function App() {
         </div>
       </main>
 
-      {settingsOpen && (
-        <SettingsPanel state={state} onChange={update} lang={state.lang} onClose={() => setSettingsOpen(false)} />
-      )}
+      <GlassDialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <SettingsPanel state={state} onChange={update} lang={state.lang} />
+      </GlassDialog>
     </div>
   );
 }

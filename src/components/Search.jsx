@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { GlassInput } from './liquid-glass/glass-input';
+import { GlassButton } from './liquid-glass/glass-button';
 import { ENGINES } from '../state.js';
 import { t } from '../i18n.js';
 
@@ -19,7 +21,7 @@ export default function Search({ state, onChange, lang }) {
   };
 
   return (
-    <form className="search glass" role="search" onSubmit={submit}>
+    <form className="search" role="search" onSubmit={submit}>
       <button
         type="button"
         className="engine-pick"
@@ -28,21 +30,22 @@ export default function Search({ state, onChange, lang }) {
       >
         <img src={`${BASE}assets/icons/${engine.icon}`} alt="" />
       </button>
-      <input
-        type="text"
+      <GlassInput
+        className="search-input"
         value={q}
-        onChange={(e) => setQ(e.target.value)}
+        onValueChange={setQ}
         placeholder={t(lang, 'searchPlaceholder')}
+        clearable={false}
         spellCheck="false"
         autoComplete="off"
         aria-label={t(lang, 'searchPlaceholder')}
       />
-      <button type="submit" className="search-submit" aria-label={t(lang, 'settings')}>
+      <GlassButton size="sm" type="submit" className="search-submit" aria-label={t(lang, 'settings')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="7.4" />
           <path d="m16 16 5 5" />
         </svg>
-      </button>
+      </GlassButton>
       {open && (
         <div className="engine-menu glass">
           {ENGINES.map((e) => (

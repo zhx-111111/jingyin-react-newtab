@@ -3,18 +3,25 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "React 复刻版新标签页：液态玻璃界面、中/英 i18n、实时天气、ICS 日历日程面板",
+  "description": "React 19 + Vite 复刻的液态玻璃新标签页（Liquid Glass UI）",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.10",
     "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.6.3",
     "vite": "^5.4.11"
   }
 }

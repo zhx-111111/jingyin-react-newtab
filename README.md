@@ -1,6 +1,6 @@
 # 岚栖 React · 新标签页（lanqi-react-newtab）
 
-基于 **React 18 + Vite** 复刻的液态玻璃风格新标签页。产物全部打包为自托管的 JS/CSS，可直接作为静态网页部署，也可套一层 MV3 扩展清单加载（满足 `script-src 'self'`）。
+基于 **React 19 + Vite + Tailwind CSS v4 + TypeScript** 的液态玻璃新标签页，玻璃界面组件来自 [Liquid Glass UI](https://liquidglass.onemorethink.dev)（WebGL2 引擎，行为层基于 `@ui-sdk/core` / `@ui-sdk/react`）。产物全部打包为自托管的 JS/CSS，可直接作为静态网页部署，也可套一层 MV3 扩展清单加载（满足 `script-src 'self'`）。
 
 ## 功能
 
@@ -9,8 +9,15 @@
 - **分组快捷方式**：常用 / 工作 / 学习 / 娱乐，可在代码默认值中增删；新标签页打开开关。
 - **可自定义问候语**：胶囊文字可在设置中修改，留空显示默认问候。
 - **中 / 英 i18n**：界面文案、日期、天气描述均随语言切换。
-- **ICS 日历面板（左上区域）**：填入 Outlook 日历公开分享链接或任意 `.ics` 地址，自动解析近期日程并在左侧毛玻璃卡片中按开始时间排序展示；日程文字颜色可在设置中自定义，可恢复默认。
-- **外观**：跟随系统 / 浅色 / 深色主题，内置 6 张壁纸，半透明毛玻璃质感。
+- **ICS 日历面板（左上区域）**：填入 Outlook 日历公开分享链接或任意 `.ics` 地址，自动解析近期日程并在左侧玻璃卡片中按开始时间排序展示；日程文字颜色可在设置中自定义，可恢复默认。
+- **外观**：跟随系统 / 浅色 / 深色主题，内置 6 张壁纸，液态玻璃质感。
+
+## 使用的玻璃组件
+
+- 日程卡片 → `GlassCard`；分组标签 → `GlassTabs`；头部与快捷方式 → `GlassButton`；
+- 设置弹窗 → `GlassDialog`（Content / Title / Close）；文本输入 → `GlassInput`；开关 → `controls/Switch`。
+
+组件源码在 `src/components/liquid-glass/`，按注册表原样拷贝，不改引擎常量；外观通过 props 与 class 名调整。
 
 ## 本地运行
 
@@ -41,10 +48,11 @@ src/
   App.jsx                 # 页面装配、状态、天气/日历数据加载
   state.js                # 默认状态与 localStorage 持久化
   i18n.js                 # 中/英文案
-  styles.css              # 液态玻璃样式与布局
+  styles.css              # 布局、主题与少量自定义样式
   components/
     Clock.jsx Weather.jsx Search.jsx Shortcuts.jsx
     CalendarPanel.jsx SettingsPanel.jsx
+    liquid-glass/          # Liquid Glass UI 原样拷贝的玻璃组件（TSX/TS）
   lib/
     weather.js            # Open-Meteo 地理编码 + 预报
     ics.js                # .ics 解析（VEVENT / 全天 / 取消过滤）
@@ -55,10 +63,11 @@ public/assets/
 
 ## 说明与限制
 
+- **WebGL2**：玻璃折射由 WebGL2 引擎绘制；浏览器不支持 WebGL2 时自动退化为普通毛玻璃样式，功能不受影响。
 - **ICS 跨域**：浏览器直接 `fetch` `.ics` 受 CORS 限制；部分 Outlook / 日历服务不返回允许跨域的响应头，此时需服务端代理或选择允许 CORS 的日历源。
 - **重复事件**：当前版本不展开 `RRULE` 重复日程，仅展示单次事件与全天事件。
 - 天气与日历数据来自第三方公开接口，离线或无定位时对应模块自动隐藏。
 
 ## 致谢
 
-界面与交互复刻自「岚栖 / 鲸饮」新标签页扩展。
+界面与交互复刻自「岚栖 / 鲸饮」新标签页扩展；玻璃组件来自 Liquid Glass UI（MIT）。
