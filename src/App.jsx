@@ -253,6 +253,21 @@ export default function App() {
     });
   }, []);
 
+  const reorderLink = useCallback((sourceId, targetId) => {
+    setState((prev) => {
+      const links = [...prev.links];
+      const from = links.findIndex((l) => l.id === sourceId);
+      const to = links.findIndex((l) => l.id === targetId);
+      if (from < 0 || to < 0 || from === to) return prev;
+      const [it] = links.splice(from, 1);
+      links.splice(to, 0, it);
+      const next = { ...prev, links };
+      saveState(next);
+      Sync.schedule(next);
+      return next;
+    });
+  }, []);
+
   const greeting = state.greetingText.trim() || t(state.lang, 'greetingDefault');
 
   // 壁纸来源：内置 / 自定义上传 / 纯色
@@ -310,6 +325,7 @@ export default function App() {
             lang={state.lang}
             onEdit={openEditor}
             onMove={moveItem}
+            onReorder={reorderLink}
           />
           <div className="greeting glass show">{greeting}</div>
         </div>

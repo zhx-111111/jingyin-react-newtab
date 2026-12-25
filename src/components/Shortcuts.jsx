@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { t } from '../i18n.js';
 import { groupDisplayName } from '../state.js';
@@ -9,7 +10,8 @@ function iconBg(name) {
   return `hsl(${hue} 53% 45%)`;
 }
 
-export default function Shortcuts({ state, onChange, lang, onEdit, onMove }) {
+export default function Shortcuts({ state, onChange, lang, onEdit, onMove, onReorder }) {
+  const dragId = useRef(null);
   if (!state.shortcuts) return null;
   const links = state.links.filter((l) => l.group === state.group);
 
@@ -42,13 +44,35 @@ export default function Shortcuts({ state, onChange, lang, onEdit, onMove }) {
       {!state.collapsed && (
         <div className="link-drawer">
           {links.map((l) => (
-            <div className="shortcut" key={l.id}>
+            <div
+              className="shortcut"
+              key={l.id}
+              draggable
+              onDragStart={(e) => {
+                dragId.current = l.id;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', l.url);
+              }}
+              onDragEnd={(e) => { dragId.current = null; e.currentTarget.classList.remove('drop-target'); }}
+              onDragOver={(e) => {
+                if (!dragId.current || dragId.current === l.id) return;
+                e.preventDefault();
+                e.currentTarget.classList.add('drop-target');
+              }}
+              onDragLeave={(e) => e.currentTarget.classList.remove('drop-target')}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragId.current) onReorder?.(dragId.current, l.id);
+                dragId.current = null;
+                e.currentTarget.classList.remove('drop-target');
+              }}
+            >
               <a
                 className="shortcut-icon-wrap"
                 href={l.url}
                 target={state.newTab ? '_blank' : undefined}
                 rel="noopener"
-                onClick={(e) => { if (!state.newTab) e.preventDefault(); open(l.url); }}
+                onClick={(ev) => { if (!state.newTab) ev.preventDefault(); open(l.url); }}
                 title={`${l.name} · ${l.url}`}
               >
                 {l.icon ? (
