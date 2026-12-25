@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadState, saveState } from './state.js';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { loadState, saveState, uid } from './state.js';
 import { geocodeCity, fetchWeather } from './lib/weather.js';
 import { fetchCalendarEvents } from './lib/ics.js';
+import { loadImage } from './lib/imageStore.js';
+import { Sync } from './lib/sync.js';
 import { t } from './i18n.js';
 import Clock from './components/Clock.jsx';
 import Weather from './components/Weather.jsx';
@@ -9,7 +11,7 @@ import Search from './components/Search.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import CalendarPanel from './components/CalendarPanel.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
-import GreetingStage from './components/GreetingStage.jsx';
+import EditorDialog from './components/EditorDialog.jsx';
 import { GlassStyles } from './components/liquid-glass/glass-layer';
 import { GlassButton } from './components/liquid-glass/glass-button';
 import { GlassDialog } from './components/liquid-glass/glass-dialog';
@@ -23,17 +25,50 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [calStatus, setCalStatus] = useState('empty');
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [greetingShown, setGreetingShown] = useState(false);
+  const [editor, setEditor] = useState({ open: false, kind: 'link', original: null });
+  const [customUrl, setCustomUrl] = useState('');
+  const [syncInfo, setSyncInfo] = useState({ status: '', level: '', device: Sync.deviceId });
 
-  const handleGreetingDone = useCallback(() => setGreetingShown(true), []);
+  const persist = useCallback((next) => {
+    setState(next);
+    saveState(next);
+    Sync.schedule(next);
+  }, []);
 
-  const update = (partial) => {
+  const update = useCallback((partial) => {
     setState((prev) => {
       const next = { ...prev, ...partial };
       saveState(next);
+      Sync.schedule(next);
       return next;
     });
-  };
+  }, []);
+
+  // 读取本地已存的自定义壁纸
+  useEffect(() => {
+    let cancelled = false;
+    loadImage().then((file) => {
+      if (cancelled || !file) return;
+      setCustomUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); });
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  // 同步初始化
+  useEffect(() => {
+    Sync.init({
+      getState: () => state,
+      applyState: (snap) => {
+        setState((prev) => {
+          const next = { ...prev, ...snap };
+          saveState(next);
+          return next;
+        });
+      },
+      onStatus: (status, level) => setSyncInfo((s) => ({ ...s, status, level })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 时钟滴答
   useEffect(() => {
@@ -57,6 +92,13 @@ export default function App() {
       return () => mq.removeEventListener('change', apply);
     }
   }, [state.theme]);
+
+  // 壁纸滤镜参数落到根节点
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--dim', `${state.dim}%`);
+    root.style.setProperty('--blur', `${state.blur}px`);
+  }, [state.dim, state.blur]);
 
   // 天气
   useEffect(() => {
@@ -89,7 +131,7 @@ export default function App() {
     load();
     const timer = setInterval(load, 20 * 60 * 1000);
     return () => { cancelled = true; clearInterval(timer); };
-  }, [state.weather, state.weatherCity, state.lang]);
+  }, [state.weather, state.weatherCity, state.lang, update]);
 
   // 日历 ICS
   useEffect(() => {
@@ -108,13 +150,128 @@ export default function App() {
     return () => { cancelled = true; clearInterval(timer); };
   }, [state.calendarUrl]);
 
+  const openEditor = useCallback((kind, original = null) => {
+    setEditor({ open: true, kind, original });
+  }, []);
+
+  const closeEditor = useCallback(() => setEditor((e) => ({ ...e, open: false, original: null })), []);
+
+  const saveEditor = useCallback((item) => {
+    const kind = editor.kind;
+    setState((prev) => {
+      const next = { ...prev };
+      if (kind === 'engine') {
+        const engines = [...(next.engines || [])];
+        const id = item.id || uid();
+        const idx = engines.findIndex((e) => e.id === id);
+        if (idx >= 0) engines[idx] = { ...engines[idx], name: item.name, url: item.url };
+        else engines.push({ id, name: item.name, url: item.url });
+        next.engines = engines;
+        if (!next.engine) next.engine = id;
+      } else if (kind === 'group') {
+        const groups = [...next.groups];
+        const id = item.id || uid();
+        const idx = groups.findIndex((g) => g.id === id);
+        if (idx >= 0) groups[idx] = { ...groups[idx], name: item.name };
+        else groups.push({ id, name: item.name });
+        next.groups = groups;
+        if (!next.group) next.group = id;
+      } else {
+        const links = [...next.links];
+        const id = item.id || uid();
+        const idx = links.findIndex((l) => l.id === id);
+        const link = { id, name: item.name, url: item.url, group: item.group, icon: item.icon };
+        if (idx >= 0) links[idx] = { ...links[idx], ...link };
+        else links.push(link);
+        next.links = links;
+      }
+      saveState(next);
+      Sync.schedule(next);
+      return next;
+    });
+    closeEditor();
+  }, [editor.kind, closeEditor]);
+
+  const removeEditor = useCallback(() => {
+    const kind = editor.kind;
+    const original = editor.original;
+    if (!original) return;
+    setState((prev) => {
+      const next = { ...prev };
+      if (kind === 'engine') {
+        next.engines = (next.engines || []).filter((e) => e.id !== original.id);
+        if (next.engine === original.id) next.engine = 'baidu';
+      } else if (kind === 'group') {
+        const fallback = next.groups.find((g) => g.id !== original.id);
+        next.groups = next.groups.filter((g) => g.id !== original.id);
+        next.links = next.links.map((l) => (l.group === original.id ? { ...l, group: fallback?.id } : l));
+        if (next.group === original.id) next.group = fallback?.id;
+      } else {
+        next.links = next.links.filter((l) => l.id !== original.id);
+      }
+      saveState(next);
+      Sync.schedule(next);
+      return next;
+    });
+    closeEditor();
+  }, [editor.kind, editor.original, closeEditor]);
+
+  const deleteItem = useCallback((kind, item) => {
+    if (!item) return;
+    setState((prev) => {
+      const next = { ...prev };
+      if (kind === 'engine') {
+        next.engines = (next.engines || []).filter((e) => e.id !== item.id);
+        if (next.engine === item.id) next.engine = 'baidu';
+      } else if (kind === 'group') {
+        const fallback = next.groups.find((g) => g.id !== item.id);
+        next.groups = next.groups.filter((g) => g.id !== item.id);
+        next.links = next.links.map((l) => (l.group === item.id ? { ...l, group: fallback?.id } : l));
+        if (next.group === item.id) next.group = fallback?.id;
+      } else {
+        next.links = next.links.filter((l) => l.id !== item.id);
+      }
+      saveState(next);
+      Sync.schedule(next);
+      return next;
+    });
+  }, []);
+
+  const moveItem = useCallback((kind, id, dir) => {
+    setState((prev) => {
+      const listKey = kind === 'group' ? 'groups' : kind === 'engine' ? 'engines' : 'links';
+      const list = [...(prev[listKey] || [])];
+      const from = list.findIndex((x) => x.id === id);
+      const to = from + dir;
+      if (from < 0 || to < 0 || to >= list.length) return prev;
+      const [it] = list.splice(from, 1);
+      list.splice(to, 0, it);
+      const next = { ...prev, [listKey]: list };
+      saveState(next);
+      Sync.schedule(next);
+      return next;
+    });
+  }, []);
+
   const greeting = state.greetingText.trim() || t(state.lang, 'greetingDefault');
-  const wallpaper = useMemo(() => `${BASE}assets/wallpapers/${state.wallpaper}.webp`, [state.wallpaper]);
+
+  // 壁纸来源：内置 / 自定义上传 / 纯色
+  const wallpaperSrc = useMemo(() => {
+    if (state.wallpaper === 'custom') return customUrl;
+    if (state.wallpaper === 'solid') return '';
+    return `${BASE}assets/wallpapers/${state.wallpaper}.webp`;
+  }, [state.wallpaper, customUrl]);
+
+  const wallpaperStyle = state.wallpaper === 'solid'
+    ? { backgroundColor: state.color }
+    : undefined;
 
   return (
     <div className="app">
       <GlassStyles />
-      <div className="wallpaper" aria-hidden="true"><img src={wallpaper} alt="" /></div>
+      <div className="wallpaper" aria-hidden="true" style={wallpaperStyle}>
+        {wallpaperSrc && <img src={wallpaperSrc} alt="" />}
+      </div>
       <div className="shade" aria-hidden="true" />
 
       <header className="header">
@@ -141,22 +298,49 @@ export default function App() {
         </GlassButton>
       </header>
 
-      <GreetingStage wallpaper={wallpaper} onDone={handleGreetingDone} />
-
       <main className="main">
         <CalendarPanel events={events} status={calStatus} lang={state.lang} textColor={state.calTextColor} />
         <div className="center">
           <Clock now={now} state={state} lang={state.lang} />
           <Weather cur={cur} state={state} lang={state.lang} />
-          <Search state={state} onChange={update} lang={state.lang} />
-          <Shortcuts state={state} onChange={update} lang={state.lang} />
-          <div className={`greeting glass ${greetingShown ? 'show' : ''}`}>{greeting}</div>
+          <Search state={state} onChange={update} lang={state.lang} onEdit={openEditor} />
+          <Shortcuts
+            state={state}
+            onChange={update}
+            lang={state.lang}
+            onEdit={openEditor}
+            onMove={moveItem}
+          />
+          <div className="greeting glass show">{greeting}</div>
         </div>
       </main>
 
       <GlassDialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SettingsPanel state={state} onChange={update} lang={state.lang} />
+        <SettingsPanel
+          state={state}
+          onChange={update}
+          lang={state.lang}
+          customUrl={customUrl}
+          setCustomUrl={setCustomUrl}
+          onEdit={openEditor}
+          onDelete={deleteItem}
+          onMove={moveItem}
+          syncInfo={syncInfo}
+          onSyncNow={() => Sync.syncNow().then(() => setSyncInfo({ status: Sync.status(), level: Sync.level(), device: Sync.deviceId }))}
+          onSyncPull={() => Sync.pullNow().then(() => setSyncInfo({ status: Sync.status(), level: Sync.level(), device: Sync.deviceId }))}
+          onSyncToggle={(v) => Sync.toggle(v).then(() => setSyncInfo({ status: Sync.status(), level: Sync.level(), device: Sync.deviceId }))}
+        />
       </GlassDialog>
+
+      <EditorDialog
+        open={editor.open}
+        kind={editor.kind}
+        original={editor.original}
+        groups={state.groups}
+        lang={state.lang}
+        onSave={saveEditor}
+        onClose={closeEditor}
+      />
     </div>
   );
 }

@@ -1,19 +1,23 @@
-import { WALLPAPERS } from '../state.js';
+import { useRef, useState } from 'react';
+import { WALLPAPERS, allEngines, groupDisplayName } from '../state.js';
+import { saveImage } from '../lib/imageStore.js';
+import { Sync } from '../lib/sync.js';
 import { t } from '../i18n.js';
 import { GlassDialogContent, GlassDialogTitle, GlassDialogClose } from './liquid-glass/glass-dialog';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { GlassInput } from './liquid-glass/glass-input';
-import { GlassButton } from './liquid-glass/glass-button';
 import { Switch } from './liquid-glass/controls/Switch';
 
 const BASE = import.meta.env.BASE_URL;
 
-const LANG_OPTIONS = [
-  { value: 'zh', label: '中文' },
-  { value: 'en', label: 'English' },
-];
+export default function SettingsPanel({
+  state, onChange, lang, customUrl, setCustomUrl,
+  onEdit, onDelete, onMove, syncInfo, onSyncNow, onSyncPull, onSyncToggle,
+}) {
+  const fileRef = useRef(null);
+  const [filter, setFilter] = useState('');
+  const [pullArmed, setPullArmed] = useState(false);
 
-export default function SettingsPanel({ state, onChange, lang }) {
   const themeOptions = [
     { value: 'auto', label: t(lang, 'themeAuto') },
     { value: 'light', label: t(lang, 'themeLight') },
@@ -21,14 +25,43 @@ export default function SettingsPanel({ state, onChange, lang }) {
   ];
 
   const toggles = [
-    { key: 'clock', label: t(lang, 'clock'), value: state.clock },
-    { key: 'date', label: t(lang, 'date'), value: state.date },
-    { key: 'weather', label: t(lang, 'weather'), value: state.weather },
-    { key: 'shortcuts', label: t(lang, 'shortcuts'), value: state.shortcuts },
-    { key: 'newTab', label: t(lang, 'openNewTab'), value: state.newTab },
-    { key: 'hour24', label: '24h', value: state.hour24 },
-    { key: 'seconds', label: 'ss', value: state.seconds },
+    { key: 'clock', label: t(lang, 'clock') },
+    { key: 'date', label: t(lang, 'date') },
+    { key: 'weather', label: t(lang, 'weather') },
+    { key: 'shortcuts', label: t(lang, 'shortcuts') },
+    { key: 'newTab', label: t(lang, 'openNewTab') },
+    { key: 'hour24', label: '24h' },
+    { key: 'seconds', label: 'ss' },
   ];
+
+  const engines = allEngines(state);
+  const builtinIds = new Set(engines.filter((e) => !state.engines?.some((x) => x.id === e.id)).map((e) => e.id));
+
+  const pickFile = () => fileRef.current?.click();
+
+  const onFile = async (ev) => {
+    const file = ev.target.files?.[0];
+    ev.target.value = '';
+    if (!file) return;
+    if (file.size > 30 * 1024 * 1024) { alert(t(lang, 'imageTooLarge')); return; }
+    if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(file.type)) { alert(t(lang, 'unsupportedImage')); return; }
+    try {
+      const image = new Image();
+      const url = URL.createObjectURL(file);
+      image.src = url;
+      await image.decode();
+      await saveImage(file);
+      setCustomUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+      onChange({ wallpaper: 'custom', imageVersion: Date.now() });
+    } catch {
+      URL.revokeObjectURL(url);
+      alert(t(lang, 'unsupportedImage'));
+    }
+  };
+
+  const q = filter.trim().toLowerCase();
+  const filteredLinks = state.links.filter((l) =>
+    !q || [l.name, l.url].some((s) => s.toLowerCase().includes(q)));
 
   return (
     <GlassDialogContent className="settings-panel">
@@ -43,7 +76,10 @@ export default function SettingsPanel({ state, onChange, lang }) {
           aria-label={t(lang, 'language')}
           value={state.lang}
           onValueChange={(v) => onChange({ lang: v })}
-          options={LANG_OPTIONS}
+          options={[
+            { value: 'zh', label: '中文' },
+            { value: 'en', label: 'English' },
+          ]}
         />
 
         <h3>{t(lang, 'theme')}</h3>
@@ -66,7 +102,44 @@ export default function SettingsPanel({ state, onChange, lang }) {
               <img src={`${BASE}assets/wallpapers/${w}.webp`} alt={w} />
             </button>
           ))}
+          {customUrl && (
+            <button
+              type="button"
+              className={`wall-swatch ${state.wallpaper === 'custom' ? 'active' : ''}`}
+              onClick={() => onChange({ wallpaper: 'custom' })}
+            >
+              <img src={customUrl} alt={t(lang, 'customWallpaper')} />
+            </button>
+          )}
+          <button
+            type="button"
+            className={`wall-swatch solid ${state.wallpaper === 'solid' ? 'active' : ''}`}
+            style={{ background: state.color }}
+            onClick={() => onChange({ wallpaper: 'solid' })}
+            aria-label={t(lang, 'solidColor')}
+          />
         </div>
+        <div className="row-actions">
+          <button type="button" className="btn-quiet" onClick={pickFile}>{t(lang, 'uploadImage')}</button>
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden onChange={onFile} />
+          <label className="color-row">
+            <span>{t(lang, 'solidColor')}</span>
+            <input
+              type="color"
+              className="color-input"
+              value={state.color}
+              onChange={(e) => onChange({ color: e.target.value, wallpaper: 'solid' })}
+            />
+          </label>
+        </div>
+        <label className="slider-row">
+          <span>{t(lang, 'dim')}</span>
+          <input type="range" min="0" max="80" value={state.dim} onChange={(e) => onChange({ dim: Number(e.target.value) })} />
+        </label>
+        <label className="slider-row">
+          <span>{t(lang, 'blur')}</span>
+          <input type="range" min="0" max="30" value={state.blur} onChange={(e) => onChange({ blur: Number(e.target.value) })} />
+        </label>
 
         <h3>{t(lang, 'greetingText')}</h3>
         <GlassInput
@@ -87,6 +160,63 @@ export default function SettingsPanel({ state, onChange, lang }) {
           clearLabel={t(lang, 'weatherCityLabel')}
         />
 
+        <h3>{t(lang, 'engine')}</h3>
+        <div className="manage-list">
+          {engines.map((e) => (
+            <div className="manage-row" key={e.id}>
+              <span className="ellipsis">{e.name}</span>
+              <span className="row-btns">
+                {!builtinIds.has(e.id) && (
+                  <>
+                    <button type="button" className="mini-btn" onClick={() => onEdit('engine', e)}>✎</button>
+                    <button type="button" className="mini-btn danger" onClick={() => onDelete('engine', e)}>✕</button>
+                  </>
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn-quiet" onClick={() => onEdit('engine', null)}>＋ {t(lang, 'addEngine')}</button>
+
+        <h3>{t(lang, 'groupsSection')}</h3>
+        <div className="manage-list">
+          {state.groups.map((g, i) => (
+            <div className="manage-row" key={g.id}>
+              <span className="ellipsis">{groupDisplayName(g, lang)}</span>
+              <span className="row-btns">
+                <button type="button" className="mini-btn" disabled={i === 0} onClick={() => onMove('group', g.id, -1)}>↑</button>
+                <button type="button" className="mini-btn" disabled={i === state.groups.length - 1} onClick={() => onMove('group', g.id, 1)}>↓</button>
+                <button type="button" className="mini-btn" onClick={() => onEdit('group', g)}>✎</button>
+                {state.groups.length > 1 && (
+                  <button type="button" className="mini-btn danger" onClick={() => onDelete('group', g)}>✕</button>
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn-quiet" onClick={() => onEdit('group', null)}>＋ {t(lang, 'addGroup')}</button>
+
+        <h3>{t(lang, 'allLinks')}</h3>
+        <GlassInput
+          className="text-input"
+          value={filter}
+          onValueChange={setFilter}
+          placeholder={t(lang, 'searchLinks')}
+          clearable={false}
+        />
+        <div className="manage-list">
+          {filteredLinks.map((l) => (
+            <div className="manage-row" key={l.id}>
+              <span className="ellipsis">{l.name}</span>
+              <span className="row-btns">
+                <button type="button" className="mini-btn" onClick={() => onEdit('link', l)}>✎</button>
+                <button type="button" className="mini-btn danger" onClick={() => onDelete('link', l)}>✕</button>
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn-quiet" onClick={() => onEdit('link', null)}>＋ {t(lang, 'addLink')}</button>
+
         <h3>{t(lang, 'calendarUrlLabel')}</h3>
         <GlassInput
           className="text-input"
@@ -106,9 +236,34 @@ export default function SettingsPanel({ state, onChange, lang }) {
             value={state.calTextColor || '#ffffff'}
             onChange={(e) => onChange({ calTextColor: e.target.value })}
           />
-          <GlassButton size="sm" onClick={() => onChange({ calTextColor: '' })}>
-            {lang === 'en' ? 'Reset' : '恢复默认'}
-          </GlassButton>
+          <button type="button" className="btn-quiet" onClick={() => onChange({ calTextColor: '' })}>{t(lang, 'resetDefault')}</button>
+        </div>
+
+        <h3>{t(lang, 'sync')}</h3>
+        <div className="sync-panel">
+          <Switch
+            checked={Sync.enabled()}
+            onChange={onSyncToggle}
+            label={t(lang, 'syncEnable')}
+            labelSide="right"
+          />
+          <div className="row-btns">
+            <span>{t(lang, 'syncStatus')}：{syncInfo.status || '—'}</span>
+            <span>{t(lang, 'syncDevice')}：{syncInfo.device.slice(0, 8)}</span>
+          </div>
+          <div className="row-actions">
+            <button type="button" className="btn-quiet" onClick={onSyncNow}>{t(lang, 'syncNow')}</button>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => {
+                if (pullArmed) { onSyncPull(); setPullArmed(false); }
+                else { setPullArmed(true); setTimeout(() => setPullArmed(false), 4000); }
+              }}
+            >
+              {pullArmed ? t(lang, 'syncPullConfirm') : t(lang, 'syncPull')}
+            </button>
+          </div>
         </div>
 
         <h3>{t(lang, 'openNewTab')}</h3>
@@ -116,7 +271,7 @@ export default function SettingsPanel({ state, onChange, lang }) {
           {toggles.map((item) => (
             <Switch
               key={item.key}
-              checked={item.value}
+              checked={state[item.key]}
               onChange={(v) => onChange({ [item.key]: v })}
               label={item.label}
               labelSide="right"

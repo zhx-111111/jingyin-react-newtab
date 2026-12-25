@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { GlassInput } from './liquid-glass/glass-input';
 import { GlassButton } from './liquid-glass/glass-button';
-import { ENGINES } from '../state.js';
+import { allEngines } from '../state.js';
 import { t } from '../i18n.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-export default function Search({ state, onChange, lang }) {
+export default function Search({ state, onChange, lang, onEdit }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
-  const engine = ENGINES.find((e) => e.id === state.engine) || ENGINES[2];
+  const engines = allEngines(state);
+  const engine = engines.find((e) => e.id === state.engine) || engines[0];
 
   const submit = (ev) => {
     ev.preventDefault();
@@ -28,7 +29,7 @@ export default function Search({ state, onChange, lang }) {
         aria-label={t(lang, 'engine')}
         onClick={() => setOpen((v) => !v)}
       >
-        <img src={`${BASE}assets/icons/${engine.icon}`} alt="" />
+        {engine.icon ? <img src={`${BASE}assets/icons/${engine.icon}`} alt="" /> : <span className="engine-fallback">{[...engine.name][0].toUpperCase()}</span>}
       </button>
       <GlassInput
         className="search-input"
@@ -48,20 +49,27 @@ export default function Search({ state, onChange, lang }) {
       </GlassButton>
       {open && (
         <div className="engine-menu glass">
-          {ENGINES.map((e) => (
-            <button
-              type="button"
-              key={e.id}
-              className={e.id === engine.id ? 'active' : ''}
-              onClick={() => {
-                onChange({ engine: e.id });
-                setOpen(false);
-              }}
-            >
-              <img src={`${BASE}assets/icons/${e.icon}`} alt="" />
-              <span>{e.name}</span>
-            </button>
-          ))}
+          {engines.map((e) => {
+            const builtin = !state.engines?.some((x) => x.id === e.id);
+            return (
+              <div key={e.id} className={`engine-row ${e.id === engine.id ? 'active' : ''}`}>
+                <button
+                  type="button"
+                  className="engine-choice"
+                  onClick={() => { onChange({ engine: e.id }); setOpen(false); }}
+                >
+                  {e.icon ? <img src={`${BASE}assets/icons/${e.icon}`} alt="" /> : <span className="engine-fallback">{[...e.name][0].toUpperCase()}</span>}
+                  <span>{e.name}</span>
+                </button>
+                {!builtin && (
+                  <button type="button" className="mini-btn" onClick={() => onEdit('engine', e)}>✎</button>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" className="engine-choice add-engine" onClick={() => onEdit('engine', null)}>
+            ＋ {t(lang, 'addEngine')}
+          </button>
         </div>
       )}
     </form>

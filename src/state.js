@@ -9,6 +9,33 @@ export const ENGINES = [
   { id: 'duck', name: 'DuckDuckGo', icon: 'duckduckgo.svg', url: 'https://duckduckgo.com/?q=%s' },
 ];
 
+// 域名 → 内置图标（与旧版保持一致）。
+export const BRAND_ICONS = {
+  'github.com': 'github-icon',
+  'youtube.com': 'youtube-icon',
+  'chatgpt.com': 'openai-icon',
+  'openai.com': 'openai-icon',
+  'mail.google.com': 'google-gmail-2020',
+  'bilibili.com': 'bilibili',
+  'zhihu.com': 'zhihu',
+  'notion.so': 'notion',
+  'notion.com': 'notion',
+  'figma.com': 'figma',
+  'drive.google.com': 'google-drive',
+  'slack.com': 'slack-icon',
+  'developer.mozilla.org': 'mdnwebdocs',
+  'wikipedia.org': 'wikipedia',
+  'coursera.org': 'coursera',
+  'stackoverflow.com': 'stackoverflow-icon',
+  'spotify.com': 'spotify-icon',
+  'netflix.com': 'netflix-icon',
+  'reddit.com': 'reddit-icon',
+  'google.com': 'google-icon',
+  'bing.com': 'bing',
+  'baidu.com': 'baidu',
+  'duckduckgo.com': 'duckduckgo',
+};
+
 export const DEFAULT_STATE = {
   lang: 'zh',
   theme: 'auto',
@@ -18,17 +45,22 @@ export const DEFAULT_STATE = {
   seconds: false,
   weather: true,
   shortcuts: true,
+  collapsed: false,
   newTab: false,
   greetingText: '',
   weatherCity: '',
   wallpaper: 'dusk',
+  color: '#465b80',
   dim: 8,
+  blur: 0,
   engine: 'baidu',
+  engines: [],
   group: 'daily',
   calendarUrl: '',
   calTextColor: '',
   weatherLat: null,
   weatherLon: null,
+  imageVersion: 0,
   groups: [
     { id: 'daily', nameKey: 'group_daily' },
     { id: 'work', nameKey: 'group_work' },
@@ -77,4 +109,45 @@ export function saveState(state) {
   } catch {
     /* storage 不可用时静默 */
   }
+}
+
+export function allEngines(state) {
+  return [...ENGINES, ...(state.engines || [])];
+}
+
+export function groupDisplayName(group, lang) {
+  if (group.name) return group.name;
+  const dict = {
+    group_daily: { zh: '常用', en: 'Daily' },
+    group_work: { zh: '工作', en: 'Work' },
+    group_study: { zh: '学习', en: 'Study' },
+    group_fun: { zh: '娱乐', en: 'Fun' },
+  };
+  const entry = dict[group.nameKey];
+  return entry ? entry[lang] || entry.zh : group.nameKey || '';
+}
+
+// 把用户输入规范为 http(s) 网址；非法返回 null。
+export function webAddress(input) {
+  if (!input || /[\r\n\t\\]/.test(input)) return null;
+  const absolute = /^https?:\/\//i.test(input);
+  if (!absolute && /^[a-z][\w+.-]*:/i.test(input) && !/^[\w.-]+:\d+(?:[/?#]|$)/.test(input)) return null;
+  try {
+    const url = new URL(absolute ? input : 'https://' + input);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+export function iconForUrl(url) {
+  let host = '';
+  try { host = new URL(url).hostname; } catch { return null; }
+  const brand = Object.keys(BRAND_ICONS).find((d) => host === d || host.endsWith('.' + d));
+  return brand ? BRAND_ICONS[brand] + '.svg' : null;
+}
+
+export function uid() {
+  return (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
 }
