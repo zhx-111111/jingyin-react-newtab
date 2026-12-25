@@ -11,7 +11,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  base: '/lanqi-react/',
+  base: '/lanqi-react-newtab/',
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

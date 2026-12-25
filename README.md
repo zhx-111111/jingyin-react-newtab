@@ -28,6 +28,12 @@ npm run build    # 构建到 dist/
 npm run preview  # 本地预览构建产物
 ```
 
+## 在线预览
+
+推送 `main` 后由 GitHub Actions（`.github/workflows/pages.yml`）自动构建并发布到 GitHub Pages：
+
+https://zhx-111111.github.io/lanqi-react-newtab/
+
 ## 配置项（设置面板内）
 
 | 项目 | 说明 |
