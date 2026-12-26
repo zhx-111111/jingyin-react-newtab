@@ -14,8 +14,8 @@ function hourLabel(iso, lang, isNow) {
 export default function HourlyWeather({ cur, state, lang }) {
   if (!state.weather || !cur || !cur.hourly) return null;
 
-  const meta = weatherMeta(cur.weather_code, lang);
-  const { time, temperature_2m, weather_code } = cur.hourly;
+  const meta = weatherMeta(cur.weather_code, lang, cur.is_day);
+  const { time, temperature_2m, weather_code, is_day } = cur.hourly;
 
   // 从当前时刻往后取 HOURS 个小时
   let start = 0;
@@ -26,7 +26,7 @@ export default function HourlyWeather({ cur, state, lang }) {
     hours.push({
       iso: time[i],
       temp: Math.round(temperature_2m[i]),
-      meta: weatherMeta(weather_code[i], lang),
+      meta: weatherMeta(weather_code[i], lang, is_day ? is_day[i] : undefined),
       now: i === start,
     });
   }

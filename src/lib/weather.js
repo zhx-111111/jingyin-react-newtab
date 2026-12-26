@@ -30,9 +30,16 @@ const CODES = {
   99: { icon: 'storm',          desc: { zh: '强雷暴伴雹', en: 'Heavy thunderstorm with hail' } },
 };
 
-export function weatherMeta(code, lang) {
+export function weatherMeta(code, lang, isDay) {
   const entry = CODES[code] || { icon: 'cloud', desc: { zh: '', en: '' } };
-  return { icon: entry.icon, desc: entry.desc[lang] || entry.desc.zh };
+  let icon = entry.icon;
+  // 夜间把晴 / 少云 / 多云换成月亮变体；降水、阴、雾等云系图标保持不变。
+  const night = isDay === 0 || isDay === false;
+  if (night) {
+    if (icon === 'sun') icon = 'moon';
+    else if (icon === 'sun-cloud' || icon === 'partly-cloudy') icon = 'moon-cloud';
+  }
+  return { icon, desc: entry.desc[lang] || entry.desc.zh };
 }
 
 export async function geocodeCity(name, lang) {
@@ -50,8 +57,8 @@ export async function geocodeCity(name, lang) {
 export async function fetchWeather(lat, lon) {
   const url =
     'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
-    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
-    '&hourly=temperature_2m,weather_code' +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+    '&hourly=temperature_2m,weather_code,is_day' +
     '&daily=temperature_2m_max,temperature_2m_min' +
     '&forecast_days=2&timezone=auto';
   const res = await fetch(url);
