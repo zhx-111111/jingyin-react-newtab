@@ -10,6 +10,7 @@ import Weather from './components/Weather.jsx';
 import Search from './components/Search.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import CalendarPanel from './components/CalendarPanel.jsx';
+import HourlyWeather from './components/HourlyWeather.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
 import EditorDialog from './components/EditorDialog.jsx';
 import { GlassStyles } from './components/liquid-glass/glass-layer';
@@ -315,6 +316,7 @@ export default function App() {
 
       <main className="main">
         <CalendarPanel events={events} status={calStatus} lang={state.lang} textColor={state.calTextColor} glassTint={state.glassTint ?? 0.35} glassBlur={state.glassBlur ?? 3} />
+        <HourlyWeather cur={cur} state={state} lang={state.lang} />
         <div className="center">
           <Clock now={now} state={state} lang={state.lang} />
           <Weather cur={cur} state={state} lang={state.lang} />

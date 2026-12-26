@@ -50,9 +50,17 @@ export async function geocodeCity(name, lang) {
 export async function fetchWeather(lat, lon) {
   const url =
     'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
-    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto';
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+    '&hourly=temperature_2m,weather_code' +
+    '&daily=temperature_2m_max,temperature_2m_min' +
+    '&forecast_days=2&timezone=auto';
   const res = await fetch(url);
   if (!res.ok) throw new Error('weather failed');
   const data = await res.json();
-  return data.current;
+  // 把当前天气连同逐小时、当日高低温一起带出，供逐小时预报卡片使用。
+  return {
+    ...data.current,
+    hourly: data.hourly,
+    daily: data.daily,
+  };
 }
