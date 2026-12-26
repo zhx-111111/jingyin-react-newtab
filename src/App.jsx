@@ -325,6 +325,7 @@ export default function App() {
             lang={state.lang}
             onEdit={openEditor}
             onMove={moveItem}
+            onDelete={deleteItem}
             onReorder={reorderLink}
           />
           <div className="greeting glass show">{greeting}</div>
