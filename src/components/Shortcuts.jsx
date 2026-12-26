@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { GlassTabs } from './liquid-glass/glass-tabs';
+import { GlassTabBar } from './liquid-glass/glass-tab-bar';
 import { GlassCard } from './liquid-glass/glass-card';
 import { t } from '../i18n.js';
 import { groupDisplayName } from '../state.js';
@@ -13,6 +13,53 @@ const MENU_H = 88;
 function iconBg(name) {
   const hue = [...name].reduce((v, ch) => (v * 31 + ch.codePointAt(0)) % 360, 0);
   return `hsl(${hue} 53% 45%)`;
+}
+
+const ICON_PROPS = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.9,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+};
+
+const GROUP_ICONS = {
+  daily: (
+    <svg {...ICON_PROPS}>
+      <path d="M12 2.5l2.95 5.98 6.55.95-4.74 4.62 1.12 6.54L12 17.4l-5.88 3.19 1.12-6.54L2.5 9.43l6.55-.95Z" />
+    </svg>
+  ),
+  work: (
+    <svg {...ICON_PROPS}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18" />
+    </svg>
+  ),
+  study: (
+    <svg {...ICON_PROPS}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z" />
+      <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" />
+    </svg>
+  ),
+  fun: (
+    <svg {...ICON_PROPS}>
+      <path d="M6 8h12a4 4 0 0 1 4 4 2.5 2.5 0 0 1-2.3 2.5 2.7 2.7 0 0 1-2.1-1L16.5 13h-5l-1.1 1.5a2.7 2.7 0 0 1-2.1 1A2.5 2.5 0 0 1 2 12 4 4 0 0 1 6 8Z" />
+      <path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01" />
+    </svg>
+  ),
+};
+
+const FALLBACK_ICON = (
+  <svg {...ICON_PROPS}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+  </svg>
+);
+
+function groupIcon(group) {
+  const key = (group.nameKey || '').replace(/^group_/, '') || group.id;
+  return GROUP_ICONS[key] || FALLBACK_ICON;
 }
 
 export default function Shortcuts({ state, onChange, lang, onEdit, onDelete, onReorder }) {
@@ -91,16 +138,21 @@ export default function Shortcuts({ state, onChange, lang, onEdit, onDelete, onR
     }
   };
 
-  const options = state.groups.map((g) => ({ value: g.id, label: groupDisplayName(g, lang) }));
+  const items = state.groups.map((g) => ({
+    value: g.id,
+    label: groupDisplayName(g, lang),
+    icon: groupIcon(g),
+  }));
 
   return (
     <section className={`shortcuts ${state.collapsed ? 'collapsed' : ''}`}>
       <div className="shortcut-bar">
-        <GlassTabs
+        <GlassTabBar
           aria-label={t(lang, 'shortcuts')}
           value={state.group}
           onValueChange={(v) => onChange({ group: v })}
-          options={options}
+          items={items}
+          className="group-tabbar"
         />
         <button
           type="button"

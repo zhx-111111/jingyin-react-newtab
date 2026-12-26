@@ -1,20 +1,3 @@
-'use client'
-
-// GlassCard — a card made of glass. Your content sits on it, the glass softens or bends what
-// lies behind the card, and answers it, so the text stays readable.
-//
-//   <GlassCard className="w-64 p-5">…</GlassCard>                              // frosted glass
-//   <GlassCard surface="clear" className="w-64 p-5">…</GlassCard>              // clear glass: sharp, bent at the rim
-//   <GlassCard tintAmount="tinted" className="w-64 p-5">…</GlassCard>          // frostier (or "clear", or 0–1)
-//   <GlassCard tintColor="#0088ffb3" className="w-64 p-5">…</GlassCard>        // coloured glass
-//   <GlassCard live className="size-44 p-4">…</GlassCard>                      // something moves behind it
-//   <GlassCard surface="liquid" className="w-64 p-5">…</GlassCard>             // the kit's own glass
-//   <GlassCard material="tinted" className="bg-sky-500 p-5 text-white">…</GlassCard>
-//
-// The glass takes the card's corners (rounded-[28px] unless you bring a `rounded-*` class)
-// and stays still under the pointer: a card holds content, it is not a button. Size and
-// padding are yours, with classes. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
-
 import { useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'

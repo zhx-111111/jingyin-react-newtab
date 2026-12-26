@@ -1,53 +1,3 @@
-'use client'
-
-// GlassSurface — which glass the kit's components are made of. The look only: a component moves,
-// answers the keyboard and is used in the same way on either.
-//
-//   <GlassButton surface="frosted">Save</GlassButton>                // this one
-//   <GlassSurfaceProvider surface="frosted">…</GlassSurfaceProvider> // everything inside
-//
-// `hybrid` is what the components are made of when nobody says (DEFAULT_SURFACE). One that is given
-// a `tint`, `blur` or `optics` is `liquid` then: those are that glass's.
-//
-// `liquid` is the kit's own glass: clear, bent deep at the rim, lit from the side.
-// `frosted` is a soft, milky glass: what lies behind is blurred, its tones are drawn towards
-// white (black on a dark page), and the light comes from straight above.
-// `hybrid` is `frosted` with a brighter light on its rim, which comes from the side the pointer is
-// on; what is behind it is blurred as `frosted` blurs it, to the very edge. On a dark page it is darker.
-// The lens that moves over Tabs is the clear glass of `liquid`, that of Tab Bar is `frosted`'s
-// (its `lens` says otherwise), and on a dark page the light on the glass is that of `liquid`, and a Card is its Card, line and all.
-//
-// A Card can also be `clear`: no frost and no tone at all, only the bend, a split of the colours
-// at the rim, and the light. It is the other material of the same source, and what a Card may be
-// told about either is a GlassLook.
-//
-// `frosted` is the regular material of moerat's Liquid Glass (https://github.com/unzoid/liquid-glass,
-// `core/material.ts` and its shaders at 918891d): the numbers below are its own, taken as they
-// stand, and so is the way the engine draws them (`faceGlass` in engine.ts). It builds on
-// ktiays's UiUi and IPR. Do not tune them casually. Its notice:
-//
-//   MIT License
-//   Copyright (c) 2026 Glass HQ
-//   Copyright (c) 2026 unzoid
-//   Copyright (c) 2026 ktiays (UiUi)
-//   Copyright (c) 2025-2026 ktiays (IPR)
-//   Copyright (c) 2024-Present ktiays (Respring)
-//
-//   Permission is hereby granted, free of charge, to any person obtaining a copy of this software
-//   and associated documentation files (the "Software"), to deal in the Software without
-//   restriction, including without limitation the rights to use, copy, modify, merge, publish,
-//   distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
-//   Software is furnished to do so, subject to the following conditions:
-//
-//   The above copyright notice and this permission notice shall be included in all copies or
-//   substantial portions of the Software.
-//
-//   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
-//   BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-//   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-//   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-//   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
 import { createContext, useContext, type ReactNode } from 'react'
 
 import { clamp, lerp, type GlassFace, type GlassLens, type Rgb } from './engine'
@@ -112,6 +62,23 @@ export function frameOf(dark: boolean, body = 1): NonNullable<GlassLens['frame']
 
 /** `hybrid`, over `frosted`: how much its light follows the pointer, and how much brighter that light is. On a dark page its body stays darker over bright colour, so that white text reads there (4.5:1). */
 export const HYBRID = { follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } }
+
+/**
+ * What opens over a dark page (a menu, a popover, a toast, a dialog, an accordion) is tinted so that it
+ * is the colour of the controls it opens from. It is a flat tint, not a face: this grey at this cover
+ * shows a dark page as light as `hybrid`'s dark face does, and a white one dark enough for white text
+ * (4.5:1). Beside `liquid` controls, whose dark tint is black, it is black.
+ */
+export const PANEL_DARK = {
+  controls: { color: '#333333', rgb: [0.2, 0.2, 0.2] as Rgb, tint: 0.7 },
+  liquid: { color: '#000000', rgb: [0, 0, 0] as Rgb, tint: 0.6 },
+}
+export type GlassPanelDark = (typeof PANEL_DARK)['controls']
+
+/** The dark tint of a surface that opens over the page, by the glass the controls around it are made of. */
+export function usePanelDark(): GlassPanelDark {
+  return useGlassSurface(undefined, DEFAULT_SURFACE) === 'liquid' ? PANEL_DARK.liquid : PANEL_DARK.controls
+}
 
 /** The face of glass this large. `amount`: GlassLook.amount, on `frosted`. `floating`: it stands off the page (a tab bar), and casts the deeper shadow. */
 export function faceOf(surface: Exclude<GlassSurface, 'liquid'> | 'clear', width: number, height: number, dark: boolean, floating = false, amount = 0.5): GlassFace {

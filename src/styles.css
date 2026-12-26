@@ -291,6 +291,9 @@ a { text-decoration: none; color: inherit; }
 
 /* 快捷方式：工具条 / 图标位 / 回退图标 */
 .shortcut-bar { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.group-tabbar { width: auto !important; max-width: min(384px, 100%); }
+.group-tabbar > [role="tablist"] { width: 100%; }
+.group-tabbar [role="tab"] svg { width: 20px; height: 20px; }
 .shortcut-icon-wrap {
   display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px;
   overflow: hidden; position: relative;
