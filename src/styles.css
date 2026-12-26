@@ -81,14 +81,6 @@ a { text-decoration: none; color: inherit; }
 }
 .clock-time.outline.plain { -webkit-text-stroke-color: currentColor; }
 
-/* 实线模式：去掉玻璃渐变，文字以实线呈现 */
-.clock-block.is-solid .clock-time {
-  background: none; color: rgba(255, 255, 255, 0.92);
-  filter: drop-shadow(0 1px 1.25px #0c1a3699);
-}
-.clock-block.is-solid .clock-time.plain,
-.clock-block.is-solid .clock-time.outline { color: currentColor; }
-
 /* 天气（居中、小字，SVG 图标） */
 .weather {
   display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -246,8 +238,9 @@ a { text-decoration: none; color: inherit; }
 .shortcut-bar { display: flex; align-items: center; gap: 10px; justify-content: center; }
 .shortcut-icon-wrap {
   display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px;
-  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.18); overflow: hidden;
+  overflow: hidden; position: relative;
 }
+.shortcut-link { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .shortcut-icon-wrap img { width: 30px; height: 30px; border-radius: 8px; }
 .shortcut-fallback { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; }
 .shortcut .edit-btn {
@@ -265,7 +258,6 @@ a { text-decoration: none; color: inherit; }
 .shortcut { position: relative; }
 .shortcut.drop-target .shortcut-icon-wrap { outline: 2px solid var(--accent); outline-offset: 2px; }
 .shortcut[draggable="true"] { cursor: grab; }
-.add-tile { background: rgba(255,255,255,0.1); }
 .mark-add { font-size: 24px; opacity: 0.8; }
 
 /* 搜索引擎菜单 */

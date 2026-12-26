@@ -74,6 +74,8 @@ export const DEFAULT_STATE = {
   clockFont: 'rounded',
   textColor: '',
   surfaceStyle: 'glass',
+  glassTint: 0.35,
+  glassBlur: 3,
   engine: 'baidu',
   engines: [],
   group: 'daily',

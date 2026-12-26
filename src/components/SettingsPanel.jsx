@@ -37,10 +37,6 @@ export default function SettingsPanel({
   const engines = allEngines(state);
   const builtinIds = new Set(engines.filter((e) => !state.engines?.some((x) => x.id === e.id)).map((e) => e.id));
 
-  const surfaceOptions = [
-    { value: 'glass', label: t(lang, 'surfaceGlass') },
-    { value: 'solid', label: t(lang, 'surfaceSolid') },
-  ];
   const COLOR_PRESETS = [
     '#5b7a76', '#ffffff', '#8fd3f4', '#9db8f2', '#c9b8f0', '#c77de8',
     '#f4b6c2', '#f2d9b0', '#f0e3a6', '#d9ecc0', '#b7e4a8',
@@ -145,12 +141,19 @@ export default function SettingsPanel({
           </div>
         )}
         <label className="slider-row">
-          <span>{t(lang, 'surfaceStyle')}</span>
-          <GlassTabs
-            aria-label={t(lang, 'surfaceStyle')}
-            value={state.surfaceStyle || 'glass'}
-            onValueChange={(v) => onChange({ surfaceStyle: v })}
-            options={surfaceOptions}
+          <span>{t(lang, 'glassTint')}</span>
+          <input
+            type="range" min="0" max="100"
+            value={Math.round((state.glassTint ?? 0.35) * 100)}
+            onChange={(e) => onChange({ glassTint: Number(e.target.value) / 100 })}
+          />
+        </label>
+        <label className="slider-row">
+          <span>{t(lang, 'glassBlur')}</span>
+          <input
+            type="range" min="0" max="10" step="0.5"
+            value={state.glassBlur ?? 3}
+            onChange={(e) => onChange({ glassBlur: Number(e.target.value) })}
           />
         </label>
 

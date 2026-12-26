@@ -314,7 +314,7 @@ export default function App() {
       </header>
 
       <main className="main">
-        <CalendarPanel events={events} status={calStatus} lang={state.lang} textColor={state.calTextColor} />
+        <CalendarPanel events={events} status={calStatus} lang={state.lang} textColor={state.calTextColor} glassTint={state.glassTint ?? 0.35} glassBlur={state.glassBlur ?? 3} />
         <div className="center">
           <Clock now={now} state={state} lang={state.lang} />
           <Weather cur={cur} state={state} lang={state.lang} />

@@ -9,7 +9,7 @@ export default function Clock({ now, state, lang }) {
   const color = state.textColor || undefined;
 
   return (
-    <div className={`clock-block${state.surfaceStyle === 'solid' ? ' is-solid' : ''}`}>
+    <div className="clock-block">
       {state.date && (
         <div className="clock-date" style={color ? { color } : undefined}>
           {formatDate(now, lang)}

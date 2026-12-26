@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { GlassTabs } from './liquid-glass/glass-tabs';
+import { GlassCard } from './liquid-glass/glass-card';
 import { t } from '../i18n.js';
 import { groupDisplayName } from '../state.js';
 
@@ -14,6 +15,8 @@ export default function Shortcuts({ state, onChange, lang, onEdit, onMove, onReo
   const dragId = useRef(null);
   if (!state.shortcuts) return null;
   const links = state.links.filter((l) => l.group === state.group);
+  const glassTint = state.glassTint ?? 0.35;
+  const glassBlur = state.glassBlur ?? 3;
 
   const open = (url) => {
     if (state.newTab) window.open(url, '_blank', 'noopener');
@@ -67,30 +70,34 @@ export default function Shortcuts({ state, onChange, lang, onEdit, onMove, onReo
                 e.currentTarget.classList.remove('drop-target');
               }}
             >
-              <a
-                className="shortcut-icon-wrap"
-                href={l.url}
-                target={state.newTab ? '_blank' : undefined}
-                rel="noopener"
-                onClick={(ev) => { if (!state.newTab) ev.preventDefault(); open(l.url); }}
-                title={`${l.name} · ${l.url}`}
-              >
-                {l.icon ? (
-                  <img src={`${BASE}assets/icons/${l.icon}`} alt="" />
-                ) : (
-                  <span className="shortcut-fallback" style={{ background: iconBg(l.name) }}>
-                    {[...l.name][0].toUpperCase()}
-                  </span>
-                )}
-              </a>
+              <GlassCard className="shortcut-icon-wrap" surface="liquid" tint={glassTint} blur={glassBlur}>
+                <a
+                  className="shortcut-link"
+                  href={l.url}
+                  target={state.newTab ? '_blank' : undefined}
+                  rel="noopener"
+                  onClick={(ev) => { if (!state.newTab) ev.preventDefault(); open(l.url); }}
+                  title={`${l.name} · ${l.url}`}
+                >
+                  {l.icon ? (
+                    <img src={`${BASE}assets/icons/${l.icon}`} alt="" />
+                  ) : (
+                    <span className="shortcut-fallback" style={{ background: iconBg(l.name) }}>
+                      {[...l.name][0].toUpperCase()}
+                    </span>
+                  )}
+                </a>
+              </GlassCard>
               <span className="shortcut-name">{l.name}</span>
               <button type="button" className="mini-btn edit-btn" onClick={() => onEdit('link', l)}>✎</button>
             </div>
           ))}
           <div className="shortcut">
-            <button type="button" className="shortcut-icon-wrap add-tile" onClick={() => onEdit('link', null)}>
-              <span className="mark-add">＋</span>
-            </button>
+            <GlassCard className="shortcut-icon-wrap add-tile" surface="liquid" tint={glassTint} blur={glassBlur}>
+              <button type="button" className="shortcut-link" onClick={() => onEdit('link', null)}>
+                <span className="mark-add">＋</span>
+              </button>
+            </GlassCard>
             <span className="shortcut-name">{t(lang, 'addLink')}</span>
           </div>
         </div>

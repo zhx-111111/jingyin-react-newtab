@@ -2,7 +2,7 @@ import { GlassCard } from './liquid-glass/glass-card';
 import { formatEventTime } from '../lib/time.js';
 import { t } from '../i18n.js';
 
-export default function CalendarPanel({ events, status, lang, textColor }) {
+export default function CalendarPanel({ events, status, lang, textColor, glassTint = 0.35, glassBlur = 3 }) {
   let body;
   if (status === 'loading') {
     body = <div className="cal-empty">{lang === 'en' ? 'Loading…' : '加载中…'}</div>;
@@ -27,7 +27,7 @@ export default function CalendarPanel({ events, status, lang, textColor }) {
   }
 
   return (
-    <GlassCard className="calendar-panel" style={textColor ? { color: textColor } : undefined}>
+    <GlassCard className="calendar-panel" surface="liquid" tint={glassTint} blur={glassBlur} style={textColor ? { color: textColor } : undefined}>
       <div className="cal-heading">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="5" width="18" height="16" rx="3" />
