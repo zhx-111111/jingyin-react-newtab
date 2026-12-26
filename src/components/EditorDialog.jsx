@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '../i18n.js';
 import { webAddress, iconForUrl, groupDisplayName } from '../state.js';
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogClose } from './liquid-glass/glass-dialog';
+import { GlassButton } from './liquid-glass/glass-button';
 
 /**
  * 通用编辑/添加弹窗：link 快捷方式、engine 搜索引擎、group 分类。
@@ -106,8 +107,8 @@ export default function EditorDialog({ open, kind, original, groups, lang, onSav
           {error && <p className="editor-error" role="alert">{error}</p>}
 
           <div className="editor-actions">
-            <button type="button" className="btn-quiet" onClick={onClose}>{t(lang, 'cancel')}</button>
-            <button type="submit" className="btn-primary">{t(lang, 'save')}</button>
+            <GlassButton size="sm" onClick={onClose}>{t(lang, 'cancel')}</GlassButton>
+            <GlassButton size="sm" material="tinted" className="editor-save">{t(lang, 'save')}</GlassButton>
           </div>
         </form>
       </GlassDialogContent>

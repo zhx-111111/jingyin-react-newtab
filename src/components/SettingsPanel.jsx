@@ -6,7 +6,9 @@ import { t } from '../i18n.js';
 import { GlassDialogContent, GlassDialogTitle, GlassDialogClose } from './liquid-glass/glass-dialog';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { GlassInput } from './liquid-glass/glass-input';
+import { GlassButton } from './liquid-glass/glass-button';
 import { Switch } from './liquid-glass/controls/Switch';
+import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -96,9 +98,6 @@ export default function SettingsPanel({
         />
 
         <h3>{t(lang, 'appearanceFont')}</h3>
-        <label className="slider-row">
-          <span>{t(lang, 'clockFont')}</span>
-        </label>
         <div className="font-row">
           {CLOCK_FONTS.map((f) => (
             <button
@@ -137,25 +136,21 @@ export default function SettingsPanel({
         </div>
         {state.textColor && (
           <div className="row-actions">
-            <button type="button" className="btn-quiet" onClick={() => onChange({ textColor: '' })}>{t(lang, 'resetDefault')}</button>
+            <GlassButton size="sm" onClick={() => onChange({ textColor: '' })}>{t(lang, 'resetDefault')}</GlassButton>
           </div>
         )}
-        <label className="slider-row">
-          <span>{t(lang, 'glassTint')}</span>
-          <input
-            type="range" min="0" max="100"
-            value={Math.round((state.glassTint ?? 0.35) * 100)}
-            onChange={(e) => onChange({ glassTint: Number(e.target.value) / 100 })}
-          />
-        </label>
-        <label className="slider-row">
-          <span>{t(lang, 'glassBlur')}</span>
-          <input
-            type="range" min="0" max="10" step="0.5"
-            value={state.glassBlur ?? 3}
-            onChange={(e) => onChange({ glassBlur: Number(e.target.value) })}
-          />
-        </label>
+        <RangeSlider
+          label={t(lang, 'glassTint')}
+          min={0} max={100}
+          value={Math.round((state.glassTint ?? 0.35) * 100)}
+          onChange={(v) => onChange({ glassTint: v / 100 })}
+        />
+        <RangeSlider
+          label={t(lang, 'glassBlur')}
+          min={0} max={10} step={0.5}
+          value={state.glassBlur ?? 3}
+          onChange={(v) => onChange({ glassBlur: v })}
+        />
 
         <h3>{t(lang, 'wallpaper')}</h3>
         <div className="wall-grid">
@@ -187,7 +182,7 @@ export default function SettingsPanel({
           />
         </div>
         <div className="row-actions">
-          <button type="button" className="btn-quiet" onClick={pickFile}>{t(lang, 'uploadImage')}</button>
+          <GlassButton size="sm" onClick={pickFile}>{t(lang, 'uploadImage')}</GlassButton>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden onChange={onFile} />
           <label className="color-row">
             <span>{t(lang, 'solidColor')}</span>
@@ -199,14 +194,18 @@ export default function SettingsPanel({
             />
           </label>
         </div>
-        <label className="slider-row">
-          <span>{t(lang, 'dim')}</span>
-          <input type="range" min="0" max="80" value={state.dim} onChange={(e) => onChange({ dim: Number(e.target.value) })} />
-        </label>
-        <label className="slider-row">
-          <span>{t(lang, 'blur')}</span>
-          <input type="range" min="0" max="30" value={state.blur} onChange={(e) => onChange({ blur: Number(e.target.value) })} />
-        </label>
+        <RangeSlider
+          label={t(lang, 'dim')}
+          min={0} max={80}
+          value={state.dim}
+          onChange={(v) => onChange({ dim: v })}
+        />
+        <RangeSlider
+          label={t(lang, 'blur')}
+          min={0} max={30}
+          value={state.blur}
+          onChange={(v) => onChange({ blur: v })}
+        />
 
         <h3>{t(lang, 'greetingText')}</h3>
         <GlassInput
@@ -243,7 +242,7 @@ export default function SettingsPanel({
             </div>
           ))}
         </div>
-        <button type="button" className="btn-quiet" onClick={() => onEdit('engine', null)}>＋ {t(lang, 'addEngine')}</button>
+        <GlassButton size="sm" onClick={() => onEdit('engine', null)}>＋ {t(lang, 'addEngine')}</GlassButton>
 
         <h3>{t(lang, 'groupsSection')}</h3>
         <div className="manage-list">
@@ -261,7 +260,7 @@ export default function SettingsPanel({
             </div>
           ))}
         </div>
-        <button type="button" className="btn-quiet" onClick={() => onEdit('group', null)}>＋ {t(lang, 'addGroup')}</button>
+        <GlassButton size="sm" onClick={() => onEdit('group', null)}>＋ {t(lang, 'addGroup')}</GlassButton>
 
         <h3>{t(lang, 'allLinks')}</h3>
         <GlassInput
@@ -282,7 +281,7 @@ export default function SettingsPanel({
             </div>
           ))}
         </div>
-        <button type="button" className="btn-quiet" onClick={() => onEdit('link', null)}>＋ {t(lang, 'addLink')}</button>
+        <GlassButton size="sm" onClick={() => onEdit('link', null)}>＋ {t(lang, 'addLink')}</GlassButton>
 
         <h3>{t(lang, 'calendarUrlLabel')}</h3>
         <GlassInput
@@ -303,7 +302,7 @@ export default function SettingsPanel({
             value={state.calTextColor || '#ffffff'}
             onChange={(e) => onChange({ calTextColor: e.target.value })}
           />
-          <button type="button" className="btn-quiet" onClick={() => onChange({ calTextColor: '' })}>{t(lang, 'resetDefault')}</button>
+          <GlassButton size="sm" onClick={() => onChange({ calTextColor: '' })}>{t(lang, 'resetDefault')}</GlassButton>
         </div>
 
         <h3>{t(lang, 'sync')}</h3>
@@ -319,17 +318,16 @@ export default function SettingsPanel({
             <span>{t(lang, 'syncDevice')}：{syncInfo.device.slice(0, 8)}</span>
           </div>
           <div className="row-actions">
-            <button type="button" className="btn-quiet" onClick={onSyncNow}>{t(lang, 'syncNow')}</button>
-            <button
-              type="button"
-              className="btn-quiet"
+            <GlassButton size="sm" onClick={onSyncNow}>{t(lang, 'syncNow')}</GlassButton>
+            <GlassButton
+              size="sm"
               onClick={() => {
                 if (pullArmed) { onSyncPull(); setPullArmed(false); }
                 else { setPullArmed(true); setTimeout(() => setPullArmed(false), 4000); }
               }}
             >
               {pullArmed ? t(lang, 'syncPullConfirm') : t(lang, 'syncPull')}
-            </button>
+            </GlassButton>
           </div>
         </div>
 
