@@ -77,22 +77,22 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // 主题
+  // 跟随系统的明暗偏好（仅 auto 模式下参与判断）
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
   useEffect(() => {
-    const root = document.documentElement;
-    const apply = () => {
-      const dark =
-        state.theme === 'dark' ||
-        (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      root.classList.toggle('dark', dark);
-    };
-    apply();
-    if (state.theme === 'auto') {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      mq.addEventListener('change', apply);
-      return () => mq.removeEventListener('change', apply);
-    }
-  }, [state.theme]);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => setSystemDark(mq.matches);
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+
+  // 当前是否为深色：明确深浅色优先，auto 跟随系统
+  const isDark = state.theme === 'dark' || (state.theme === 'auto' && systemDark);
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
 
   // 壁纸滤镜参数落到根节点
   useEffect(() => {
@@ -294,11 +294,18 @@ export default function App() {
         <GlassButton
           size="sm"
           className="header-btn"
-          onClick={() => update({ theme: state.theme === 'dark' ? 'light' : 'dark' })}
-          aria-label="theme"
+          onClick={() => update({ theme: isDark ? 'light' : 'dark' })}
+          aria-label={t(state.lang, 'theme')}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.9 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
+            {isDark ? (
+              <path d="M20.9 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
+            ) : (
+              <>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M5 19l1.6-1.6M17.4 6.6 19 5" />
+              </>
+            )}
           </svg>
         </GlassButton>
         <GlassButton
