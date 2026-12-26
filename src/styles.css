@@ -64,6 +64,10 @@ a { text-decoration: none; color: inherit; }
   white-space: pre; color: rgba(255, 255, 255, 0.85);
   filter: drop-shadow(0 1px 1.25px #0c1a3699);
 }
+.clock-card {
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 32px; border: 0;
+}
 .clock-time {
   font-size: clamp(64px, 9vw, 108px); font-weight: 590; line-height: 1.06;
   letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
