@@ -37,6 +37,16 @@ export default function SettingsPanel({
   const engines = allEngines(state);
   const builtinIds = new Set(engines.filter((e) => !state.engines?.some((x) => x.id === e.id)).map((e) => e.id));
 
+  const sizeOptions = [1, 2, 3, 4].map((n) => ({ value: String(n), label: '12' }));
+  const surfaceOptions = [
+    { value: 'glass', label: t(lang, 'surfaceGlass') },
+    { value: 'solid', label: t(lang, 'surfaceSolid') },
+  ];
+  const COLOR_PRESETS = [
+    '#5b7a76', '#ffffff', '#8fd3f4', '#9db8f2', '#c9b8f0', '#c77de8',
+    '#f4b6c2', '#f2d9b0', '#f0e3a6', '#d9ecc0', '#b7e4a8',
+  ];
+
   const pickFile = () => fileRef.current?.click();
 
   const onFile = async (ev) => {
@@ -89,6 +99,53 @@ export default function SettingsPanel({
           onValueChange={(v) => onChange({ theme: v })}
           options={themeOptions}
         />
+
+        <h3>{t(lang, 'appearanceFont')}</h3>
+        <label className="slider-row">
+          <span>{t(lang, 'clockSize')}</span>
+          <GlassTabs
+            aria-label={t(lang, 'clockSize')}
+            value={String(state.clockSize || 2)}
+            onValueChange={(v) => onChange({ clockSize: Number(v) })}
+            options={sizeOptions}
+          />
+        </label>
+        <div className="color-row">
+          <span>{t(lang, 'textColor')}</span>
+          <div className="color-swatches">
+            {COLOR_PRESETS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`color-dot${state.textColor === c ? ' active' : ''}`}
+                style={{ background: c }}
+                onClick={() => onChange({ textColor: c })}
+                aria-label={c}
+              />
+            ))}
+            <label className={`color-dot custom${state.textColor && !COLOR_PRESETS.includes(state.textColor) ? ' active' : ''}`} title={t(lang, 'customColor')}>
+              <input
+                type="color"
+                value={state.textColor || '#ffffff'}
+                onChange={(e) => onChange({ textColor: e.target.value })}
+              />
+            </label>
+          </div>
+        </div>
+        {state.textColor && (
+          <div className="row-actions">
+            <button type="button" className="btn-quiet" onClick={() => onChange({ textColor: '' })}>{t(lang, 'resetDefault')}</button>
+          </div>
+        )}
+        <label className="slider-row">
+          <span>{t(lang, 'surfaceStyle')}</span>
+          <GlassTabs
+            aria-label={t(lang, 'surfaceStyle')}
+            value={state.surfaceStyle || 'glass'}
+            onValueChange={(v) => onChange({ surfaceStyle: v })}
+            options={surfaceOptions}
+          />
+        </label>
 
         <h3>{t(lang, 'wallpaper')}</h3>
         <div className="wall-grid">
