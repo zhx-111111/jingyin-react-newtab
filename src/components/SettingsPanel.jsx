@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { WALLPAPERS, allEngines, groupDisplayName } from '../state.js';
+import { WALLPAPERS, allEngines, groupDisplayName, CLOCK_FONTS } from '../state.js';
 import { saveImage } from '../lib/imageStore.js';
 import { Sync } from '../lib/sync.js';
 import { t } from '../i18n.js';
@@ -37,7 +37,6 @@ export default function SettingsPanel({
   const engines = allEngines(state);
   const builtinIds = new Set(engines.filter((e) => !state.engines?.some((x) => x.id === e.id)).map((e) => e.id));
 
-  const sizeOptions = [1, 2, 3, 4].map((n) => ({ value: String(n), label: '12' }));
   const surfaceOptions = [
     { value: 'glass', label: t(lang, 'surfaceGlass') },
     { value: 'solid', label: t(lang, 'surfaceSolid') },
@@ -102,14 +101,22 @@ export default function SettingsPanel({
 
         <h3>{t(lang, 'appearanceFont')}</h3>
         <label className="slider-row">
-          <span>{t(lang, 'clockSize')}</span>
-          <GlassTabs
-            aria-label={t(lang, 'clockSize')}
-            value={String(state.clockSize || 2)}
-            onValueChange={(v) => onChange({ clockSize: Number(v) })}
-            options={sizeOptions}
-          />
+          <span>{t(lang, 'clockFont')}</span>
         </label>
+        <div className="font-row">
+          {CLOCK_FONTS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`font-option${f.id === 'outline' ? ' outline' : ''}${state.clockFont === f.id ? ' active' : ''}`}
+              style={{ fontFamily: f.stack }}
+              onClick={() => onChange({ clockFont: f.id })}
+              aria-label={f.label}
+            >
+              12
+            </button>
+          ))}
+        </div>
         <div className="color-row">
           <span>{t(lang, 'textColor')}</span>
           <div className="color-swatches">

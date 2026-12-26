@@ -9,6 +9,18 @@ export const ENGINES = [
   { id: 'duck', name: 'DuckDuckGo', icon: 'duckduckgo.svg', url: 'https://duckduckgo.com/?q=%s' },
 ];
 
+// 时钟可选字体族：与设置面板字体预览一一对应。
+export const CLOCK_FONTS = [
+  { id: 'rounded', label: 'Rounded', stack: 'ui-rounded, "SF Pro Rounded", "Jingyin Rounded", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif' },
+  { id: 'serif', label: 'Serif', stack: 'ui-serif, Georgia, "Times New Roman", "Songti SC", "SimSun", serif' },
+  { id: 'sans', label: 'Sans', stack: 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif' },
+  { id: 'outline', label: 'Outline', stack: 'ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", sans-serif' },
+];
+
+export function clockFontStack(id) {
+  return (CLOCK_FONTS.find((f) => f.id === id) || CLOCK_FONTS[0]).stack;
+}
+
 // 域名 → 内置图标（与旧版保持一致）。
 export const BRAND_ICONS = {
   'github.com': 'github-icon',
@@ -27,6 +39,7 @@ export const BRAND_ICONS = {
   'slack.com': 'slack-icon',
   'cloudflare.com': 'cloudflare',
   'ethereal.de5.net': 'random-picker',
+  'tiana-thscsinka5et.pages.dev': 'tiana-calendar',
   'developer.mozilla.org': 'mdnwebdocs',
   'wikipedia.org': 'wikipedia',
   'coursera.org': 'coursera',
@@ -58,6 +71,7 @@ export const DEFAULT_STATE = {
   dim: 8,
   blur: 0,
   clockSize: 2,
+  clockFont: 'rounded',
   textColor: '',
   surfaceStyle: 'glass',
   engine: 'baidu',
@@ -85,6 +99,7 @@ export const DEFAULT_STATE = {
     { id: 'd8', group: 'daily', name: 'Outlook', url: 'https://outlook.live.com/', icon: 'outlook.svg' },
     { id: 'd9', group: 'daily', name: '抽学号', url: 'https://ethereal.de5.net/', icon: 'random-picker.svg' },
     { id: 'd10', group: 'daily', name: 'Cloudflare', url: 'https://www.cloudflare.com/', icon: 'cloudflare.svg' },
+    { id: 'd11', group: 'daily', name: '我的日历', url: 'https://tiana-thscsinka5et.pages.dev/', icon: 'tiana-calendar.svg' },
     { id: 'w1', group: 'work', name: 'Gmail', url: 'https://mail.google.com', icon: 'google-gmail-2020.svg' },
     { id: 'w2', group: 'work', name: 'Notion', url: 'https://www.notion.so', icon: 'notion.svg' },
     { id: 'w3', group: 'work', name: 'Figma', url: 'https://www.figma.com', icon: 'figma.svg' },
