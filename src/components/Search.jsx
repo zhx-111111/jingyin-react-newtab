@@ -1,14 +1,27 @@
 import { useState } from 'react';
 import { GlassInput } from './liquid-glass/glass-input';
 import { GlassButton } from './liquid-glass/glass-button';
+import {
+  GlassDropdownMenu,
+  GlassDropdownMenuTrigger,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+} from './liquid-glass/glass-dropdown-menu';
 import { allEngines } from '../state.js';
 import { t } from '../i18n.js';
 
 const BASE = import.meta.env.BASE_URL;
 
+function engineIcon(e, size = 22) {
+  return e.icon ? (
+    <img src={`${BASE}assets/icons/${e.icon}`} alt="" style={{ width: size, height: size }} />
+  ) : (
+    <span className="engine-fallback">{[...e.name][0].toUpperCase()}</span>
+  );
+}
+
 export default function Search({ state, onChange, lang, onEdit }) {
   const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
   const engines = allEngines(state);
   const engine = engines.find((e) => e.id === state.engine) || engines[0];
 
@@ -23,14 +36,39 @@ export default function Search({ state, onChange, lang, onEdit }) {
 
   return (
     <form className="search" role="search" onSubmit={submit}>
-      <button
-        type="button"
-        className="engine-pick"
-        aria-label={t(lang, 'engine')}
-        onClick={() => setOpen((v) => !v)}
-      >
-        {engine.icon ? <img src={`${BASE}assets/icons/${engine.icon}`} alt="" /> : <span className="engine-fallback">{[...engine.name][0].toUpperCase()}</span>}
-      </button>
+      <GlassDropdownMenu>
+        <GlassDropdownMenuTrigger asChild className="engine-pick" aria-label={t(lang, 'engine')}>
+          <button type="button">{engineIcon(engine)}</button>
+        </GlassDropdownMenuTrigger>
+        <GlassDropdownMenuContent align="start" className="engine-menu-content">
+          {engines.map((e) => {
+            const builtin = !state.engines?.some((x) => x.id === e.id);
+            return (
+              <GlassDropdownMenuItem
+                key={e.id}
+                onSelect={() => onChange({ engine: e.id })}
+                className={e.id === engine.id ? 'active' : ''}
+              >
+                {engineIcon(e, 20)}
+                <span className="flex-1 truncate">{e.name}</span>
+                {!builtin && (
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    onClick={(ev) => { ev.stopPropagation(); onEdit('engine', e); }}
+                  >
+                    ✎
+                  </button>
+                )}
+              </GlassDropdownMenuItem>
+            );
+          })}
+          <GlassDropdownMenuItem onSelect={() => onEdit('engine', null)}>
+            ＋ {t(lang, 'addEngine')}
+          </GlassDropdownMenuItem>
+        </GlassDropdownMenuContent>
+      </GlassDropdownMenu>
+
       <GlassInput
         className="search-input"
         value={q}
@@ -47,31 +85,6 @@ export default function Search({ state, onChange, lang, onEdit }) {
           <path d="m16 16 5 5" />
         </svg>
       </GlassButton>
-      {open && (
-        <div className="engine-menu glass">
-          {engines.map((e) => {
-            const builtin = !state.engines?.some((x) => x.id === e.id);
-            return (
-              <div key={e.id} className={`engine-row ${e.id === engine.id ? 'active' : ''}`}>
-                <button
-                  type="button"
-                  className="engine-choice"
-                  onClick={() => { onChange({ engine: e.id }); setOpen(false); }}
-                >
-                  {e.icon ? <img src={`${BASE}assets/icons/${e.icon}`} alt="" /> : <span className="engine-fallback">{[...e.name][0].toUpperCase()}</span>}
-                  <span>{e.name}</span>
-                </button>
-                {!builtin && (
-                  <button type="button" className="mini-btn" onClick={() => onEdit('engine', e)}>✎</button>
-                )}
-              </div>
-            );
-          })}
-          <button type="button" className="engine-choice add-engine" onClick={() => onEdit('engine', null)}>
-            ＋ {t(lang, 'addEngine')}
-          </button>
-        </div>
-      )}
     </form>
   );
 }

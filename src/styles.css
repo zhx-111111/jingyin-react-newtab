@@ -19,13 +19,15 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; color: white; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; color: white; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 a { text-decoration: none; color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* 焦点环交由各玻璃组件自身的 focus ring 处理；全局不再绘制粗蓝描边，避免点击后残留蓝框 */
+:focus, :focus-visible { outline: none; }
+button:focus-visible, a:focus-visible { outline: none; }
 
-.app { position: relative; min-height: 100dvh; overflow: hidden; }
+.app { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 
 .wallpaper, .shade { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .wallpaper img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -46,7 +48,7 @@ a { text-decoration: none; color: inherit; }
 
 /* 布局 */
 .main {
-  min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
   gap: 4vw; padding: 24px;
 }
 .center {
@@ -115,19 +117,10 @@ a { text-decoration: none; color: inherit; }
 .search-submit { flex: none; }
 .search-submit svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
 
-.engine-menu {
-  position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px;
-  border-radius: 18px; padding: 6px; z-index: 20;
-  background-color: var(--ink); color: white;
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-}
-.engine-menu button {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 9px 10px; border-radius: 12px; font-size: 15px;
-}
-.engine-menu button.active, .engine-menu button:hover { background: rgba(255, 255, 255, 0.12); }
-.engine-menu img { width: 20px; height: 20px; }
+.engine-menu-content { min-width: 190px; }
+.engine-menu-content img { width: 20px; height: 20px; border-radius: 6px; }
+.engine-menu-content .active { background: rgba(128, 128, 128, 0.18); }
+.engine-menu-content .mini-btn { width: 26px; height: 26px; border-radius: 9px; }
 
 /* 快捷方式 */
 .shortcuts { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
@@ -160,7 +153,7 @@ a { text-decoration: none; color: inherit; }
 .calendar-panel {
   position: absolute; left: 32px; top: 88px;
   width: min(420px, 28vw); padding: 20px;
-  max-height: 62dvh; overflow: auto;
+  max-height: 62vh; max-height: 62dvh; overflow: auto;
   background-color: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(26px) saturate(155%);
   -webkit-backdrop-filter: blur(26px) saturate(155%);
@@ -355,15 +348,6 @@ a { text-decoration: none; color: inherit; }
 .editor-panel { width: min(380px, 92vw); }
 .editor-form { display: flex; flex-direction: column; gap: 12px; }
 .editor-row { display: flex; flex-direction: column; gap: 6px; font-size: 13px; opacity: 0.9; }
-.editor-row input, .editor-row select {
-  padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.1); color: #fff; font: inherit;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
-}
-.editor-row input:focus, .editor-row select:focus { outline: none; border-color: var(--accent); }
-.editor-row select option { background: #2b2f3d; color: #fff; }
 .editor-error { color: #ff6b6e; font-size: 13px; margin: 0; }
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .editor-save { background: #0088ff; color: #fff; }
@@ -374,7 +358,7 @@ a { text-decoration: none; color: inherit; }
   .main { flex-direction: column; gap: 20px; padding: 16px; }
   .calendar-panel {
     position: static; transform: none;
-    width: min(560px, 92vw); margin: 0; max-height: 48dvh;
+    width: min(560px, 92vw); margin: 0; max-height: 48vh; max-height: 48dvh;
   }
   .center { width: min(640px, 92vw); }
 }
@@ -400,7 +384,7 @@ a { text-decoration: none; color: inherit; }
   .shortcut-icon-wrap img, .shortcut-icon img { width: 26px; height: 26px; }
   .shortcut-name { font-size: 12px; }
 
-  .calendar-panel { width: 94vw; padding: 14px; max-height: 42dvh; border-radius: 18px; }
+  .calendar-panel { width: 94vw; padding: 14px; max-height: 42vh; max-height: 42dvh; border-radius: 18px; }
   /* 窄屏隐藏左下逐小时预报，避免与日历面板、中心列挤压 */
   .hourly-weather { display: none; }
   .cal-heading { font-size: 15px; margin-bottom: 10px; }
@@ -418,7 +402,7 @@ a { text-decoration: none; color: inherit; }
   .main { gap: 12px; }
   .center { gap: 10px; }
   .clock-time { font-size: clamp(52px, 8vw, 84px); }
-  .calendar-panel { max-height: 56dvh; }
+  .calendar-panel { max-height: 56vh; max-height: 56dvh; }
 }
 
 /* 超宽屏：拉大间距，避免内容贴在中间一团 */

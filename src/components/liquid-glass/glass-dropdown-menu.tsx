@@ -84,7 +84,12 @@ export function GlassDropdownMenu({ children, over, from = 'top', tempo, surface
 export function GlassDropdownMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassDropdownMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
   const over = useContext(OverContext)
-  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild) {
+    const child = Children.only(children) as ReactElement<{ className?: string }>
+    const merged = cloneElement(child, { className: [child.props.className, className].filter(Boolean).join(' ') })
+    return <MenuTrigger render={merged} {...rest} />
+  }
+  if (!popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
   return (
     <MenuTrigger
       data-glass-host=""
