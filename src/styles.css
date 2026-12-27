@@ -339,6 +339,11 @@ button:focus-visible, a:focus-visible { outline: none; }
 .editor-panel { width: min(380px, 92vw); }
 .editor-form { display: flex; flex-direction: column; gap: 12px; }
 .editor-row { display: flex; flex-direction: column; gap: 6px; font-size: 13px; opacity: 0.9; }
+.editor-icon-preview { display: flex; align-items: center; gap: 12px; }
+.editor-icon-tile { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.10); overflow: hidden; }
+.editor-icon-tile img { width: 36px; height: 36px; border-radius: 9px; }
+.editor-icon-tile .shortcut-fallback { width: 36px; height: 36px; font-size: 17px; }
+.editor-icon-hint { font-size: 12px; opacity: 0.7; }
 .editor-error { color: #ff6b6e; font-size: 13px; margin: 0; }
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .editor-save { background: #0088ff; color: #fff; }

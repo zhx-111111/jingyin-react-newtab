@@ -81,6 +81,7 @@ const dict = {
     invalidUrl: '请输入有效的 HTTP 或 HTTPS 网址',
     invalidHttps: '搜索网址必须使用 HTTPS',
     needPercentS: '请在网址路径或参数中加入 %s 代表搜索词',
+    favLoading: '正在获取网站图标…',
     // 背景
     uploadImage: '上传图片',
     solidColor: '纯色背景',
@@ -179,6 +180,7 @@ const dict = {
     invalidUrl: 'Enter a valid HTTP or HTTPS URL',
     invalidHttps: 'The search URL must use HTTPS',
     needPercentS: 'Include %s in the URL path or query to represent the query',
+    favLoading: 'Fetching site icon…',
     uploadImage: 'Upload image',
     solidColor: 'Solid color',
     dim: 'Dim background',

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "__MSG_extensionDescription__",
   "icons": {
     "16": "assets/whale16.png",
@@ -19,7 +19,7 @@
     "https://*/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https:; base-uri 'none'"
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' blob: data: https:; connect-src 'self' https:; base-uri 'none'"
   },
   "default_locale": "zh_CN"
 }

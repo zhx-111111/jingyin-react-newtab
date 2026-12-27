@@ -3,6 +3,7 @@ import { GlassTabBar } from './liquid-glass/glass-tab-bar';
 import { GlassCard } from './liquid-glass/glass-card';
 import { t } from '../i18n.js';
 import { groupDisplayName } from '../state.js';
+import { isRemoteIcon } from '../lib/favicon.js';
 
 const BASE = import.meta.env.BASE_URL;
 const LONG_PRESS_MS = 500;
@@ -206,7 +207,7 @@ export default function Shortcuts({ state, onChange, lang, onEdit, onDelete, onR
                   title={`${l.name} · ${l.url}`}
                 >
                   {l.icon ? (
-                    <img src={`${BASE}assets/icons/${l.icon}`} alt="" />
+                    <img src={isRemoteIcon(l.icon) ? l.icon : `${BASE}assets/icons/${l.icon}`} alt="" />
                   ) : (
                     <span className="shortcut-fallback" style={{ background: iconBg(l.name) }}>
                       {[...l.name][0].toUpperCase()}

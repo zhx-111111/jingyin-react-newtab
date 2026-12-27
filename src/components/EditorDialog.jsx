@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n.js';
 import { webAddress, iconForUrl, groupDisplayName } from '../state.js';
+import { detectFavicon, faviconIcon, isRemoteIcon } from '../lib/favicon.js';
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogClose } from './liquid-glass/glass-dialog';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassInput } from './liquid-glass/glass-input';
 import { GlassSelect } from './liquid-glass/glass-select';
 
+const BASE = import.meta.env.BASE_URL;
+
 /**
  * 通用编辑/添加弹窗：link 快捷方式、engine 搜索引擎、group 分类。
+ * 快捷方式图标：本地矢量清单优先；未命中时自动探测站点 favicon，由 `<img>` 原生加载远程图标；探测失败回退首字色块。
  */
 export default function EditorDialog({ open, kind, original, groups, lang, onSave, onClose }) {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [group, setGroup] = useState('');
   const [error, setError] = useState('');
+  const [favIcon, setFavIcon] = useState(null);
+  const [favState, setFavState] = useState('idle');
 
   useEffect(() => {
     if (!open) return;
@@ -21,12 +27,44 @@ export default function EditorDialog({ open, kind, original, groups, lang, onSav
     setUrl(original?.url || '');
     setGroup(original?.group || groups[0]?.id || '');
     setError('');
+    setFavIcon(null);
+    setFavState('idle');
   }, [open, original, groups]);
+
+  // 链接类型：网址有效且未命中本地品牌清单时，异步探测 favicon。
+  useEffect(() => {
+    if (!open || kind !== 'link' || original?.icon) return;
+    const address = webAddress(url.trim());
+    if (!address) { setFavIcon(null); setFavState('idle'); return; }
+    if (iconForUrl(address.href)) { setFavIcon(null); setFavState('brand'); return; }
+    let cancelled = false;
+    setFavState('loading');
+    detectFavicon(address.href).then((fav) => {
+      if (cancelled) return;
+      setFavIcon(fav);
+      setFavState(fav ? 'ok' : 'none');
+    });
+    return () => { cancelled = true; };
+  }, [open, url, kind, original?.icon]);
 
   if (!open) return null;
 
   const nounKey = kind === 'group' ? 'editGroup' : kind === 'engine' ? 'editEngine' : 'editLink';
   const titleKey = original ? nounKey : kind === 'group' ? 'addGroup' : kind === 'engine' ? 'addEngine' : 'addLink';
+
+  const address = webAddress(url.trim());
+  const brandIcon = kind === 'link' && address ? iconForUrl(address.href) : null;
+
+  let previewImg = null;
+  if (original?.icon) {
+    previewImg = isRemoteIcon(original.icon)
+      ? <img src={original.icon} alt="" />
+      : <img src={`${BASE}assets/icons/${original.icon}`} alt="" />;
+  } else if (brandIcon) {
+    previewImg = <img src={`${BASE}assets/icons/${brandIcon}.svg`} alt="" />;
+  } else if (favIcon) {
+    previewImg = <img src={faviconIcon(favIcon)} alt="" />;
+  }
 
   const submit = (ev) => {
     ev.preventDefault();
@@ -42,20 +80,20 @@ export default function EditorDialog({ open, kind, original, groups, lang, onSav
 
     let href = null;
     if (kind !== 'group') {
-      const address = webAddress(url.trim());
-      if (!address) { setError(t(lang, 'invalidUrl')); return; }
-      if (kind === 'engine' && address.protocol !== 'https:') { setError(t(lang, 'invalidHttps')); return; }
-      if (kind === 'engine' && !(address.pathname + address.search + address.hash).includes('%s')) {
-        setError(t(lang, 'needPercentS')); return;
-      }
-      href = address.href;
+      const next = webAddress(url.trim());
+      if (!next) { setError(t(lang, 'invalidUrl')); return; }
+      if (kind === 'engine' && next.protocol !== 'https:') { setError(t(lang, 'invalidHttps')); return; }
+      if (kind === 'engine' && !(next.pathname + next.search + next.hash).includes('%s')) { setError(t(lang, 'needPercentS')); return; }
+      href = next.href;
     }
 
     const item = { id: original?.id, name: trimmedName };
     if (href !== null) item.url = href;
     if (kind === 'link') {
       item.group = group;
-      item.icon = original?.icon || iconForUrl(href) || '';
+      let icon = original?.icon || '';
+      if (!icon) icon = iconForUrl(href) || (favIcon ? faviconIcon(favIcon) : '');
+      item.icon = icon;
     }
     onSave(item);
   };
@@ -68,6 +106,15 @@ export default function EditorDialog({ open, kind, original, groups, lang, onSav
           <GlassDialogClose aria-label="✕">✕</GlassDialogClose>
         </div>
         <form onSubmit={submit} className="editor-form">
+          {kind === 'link' && (
+            <div className="editor-icon-preview">
+              <div className="editor-icon-tile">
+                {previewImg || <span className="shortcut-fallback">{[...name.trim()][0]?.toUpperCase() || '+'}</span>}
+              </div>
+              {favState === 'loading' && <span className="editor-icon-hint">{t(lang, 'favLoading')}</span>}
+            </div>
+          )}
+
           <label className="editor-row">
             <span>{t(lang, 'name')}</span>
             <GlassInput
@@ -113,7 +160,7 @@ export default function EditorDialog({ open, kind, original, groups, lang, onSav
 
           <div className="editor-actions">
             <GlassButton size="sm" onClick={onClose}>{t(lang, 'cancel')}</GlassButton>
-            <GlassButton size="sm" material="tinted" className="editor-save">{t(lang, 'save')}</GlassButton>
+            <GlassButton type="submit" size="sm" material="tinted" className="editor-save">{t(lang, 'save')}</GlassButton>
           </div>
         </form>
       </GlassDialogContent>

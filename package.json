@@ -1,7 +1,7 @@
 {
   "name": "jingyin-react-newtab",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.9.0",
   "type": "module",
   "description": "React 19 + Vite 复刻的液态玻璃新标签页（Liquid Glass UI）",
   "scripts": {
