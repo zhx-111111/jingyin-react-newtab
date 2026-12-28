@@ -152,7 +152,10 @@ button:focus-visible, a:focus-visible { outline: none; }
 /* 左侧日历面板（注册表 GlassCard liquid 材质，定位/尺寸由本处控制，背景/模糊/边框/阴影交给 GlassCard） */
 .calendar-panel {
   position: absolute; left: 32px; top: 88px;
-  width: min(420px, 28vw); padding: 20px;
+  /* 宽度取三者最小：绝对上限、视口比例、且不侵入居中的 640px 中心列（留 24px 间距） */
+  width: min(420px, 28vw, calc((100vw - 640px) / 2 - 56px));
+  min-width: 180px;
+  padding: 20px;
   max-height: 62vh; max-height: 62dvh; overflow: auto;
 }
 .cal-heading { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #fff; text-shadow: 0 1px 5px rgba(0,0,0,0.3); }
