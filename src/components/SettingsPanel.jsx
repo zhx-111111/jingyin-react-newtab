@@ -30,6 +30,7 @@ export default function SettingsPanel({
     { key: 'clock', label: t(lang, 'clock') },
     { key: 'date', label: t(lang, 'date') },
     { key: 'weather', label: t(lang, 'weather') },
+    { key: 'calendar', label: t(lang, 'calendar') },
     { key: 'shortcuts', label: t(lang, 'shortcuts') },
     { key: 'newTab', label: t(lang, 'openNewTab') },
     { key: 'hour24', label: '24h' },

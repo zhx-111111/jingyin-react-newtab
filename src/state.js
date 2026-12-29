@@ -61,6 +61,7 @@ export const DEFAULT_STATE = {
   hour24: true,
   seconds: false,
   weather: true,
+  calendar: true,
   shortcuts: true,
   collapsed: false,
   newTab: false,
